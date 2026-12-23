@@ -185,6 +185,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/sofia-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/sofia-sans-condensed':
+        specifier: 5.3.1
+        version: 5.3.1
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -370,6 +376,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/sofia-sans-condensed@5.3.1':
+    resolution: {integrity: sha512-RES5SO4NsyBnTFZXfVPY8UlOEsKF03xVO2nJbfTcNgS4I5XFxFDS7jjK1+B9R04bUg6YP5GJDB4e8J4bloWUUQ==}
+
+  '@fontsource/sofia-sans@5.3.1':
+    resolution: {integrity: sha512-+AesNV5ZJZeBump3jSUf6wm7yqvnRBRM9w8pZde2lKQ7wZYr3GTyfyHsmowwVEdXTJztjje6e0xhRqiBjemmGQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1907,6 +1919,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/sofia-sans-condensed@5.3.1': {}
+
+  '@fontsource/sofia-sans@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -14,6 +14,8 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({ adapter: adapter({ strict: true }) })
   ],
+  // The content security policy allows files of the app, not data: URLs.
+  build: { assetsInlineLimit: 0 },
   clearScreen: false,
   server: { port: 5173, strictPort: true },
   test: { include: ['src/**/*.test.ts'] }

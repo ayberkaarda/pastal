@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+@import '@fontsource/sofia-sans/400.css';
+@import '@fontsource/sofia-sans/500.css';
+@import '@fontsource/sofia-sans/600.css';
+@import '@fontsource/sofia-sans/700.css';
+@import '@fontsource/sofia-sans/800.css';
+@import '@fontsource/sofia-sans-condensed/600.css';
+@import '@fontsource/sofia-sans-condensed/700.css';
 
 @theme {
   --color-*: initial;
@@ -11,7 +18,8 @@
   --color-violation: #b5121b;
   --color-focus: #1650b0;
 
-  --font-sans: 'Segoe UI', sans-serif;
+  --font-sans: 'Sofia Sans', 'Segoe UI', sans-serif;
+  --font-condensed: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
 }
 
 @layer base {

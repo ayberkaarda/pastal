@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['.svelte-kit/', 'build/', 'src/lib/paraglide/', 'src/lib/bindings/', 'src-tauri/']),
+  globalIgnores(['.svelte-kit/', 'build/', 'test-results/', 'playwright-report/', 'src/lib/paraglide/', 'src/lib/bindings/', 'src-tauri/']),
   js.configs.recommended,
   ts.configs.strict,
   svelte.configs.recommended,
