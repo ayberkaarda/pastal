@@ -278,9 +278,12 @@ proptest! {
         let marker = Marker { length: Um(x), placements };
         prop_assert!(validate(&spec, marker.clone()).is_ok());
 
-        // Put one piece onto the centre of the next one. Every star contains
-        // its own centre, so they share an area.
+        // Put the centre of one piece onto the centre of the next one. They
+        // share an area if both contain their centre. A star with few corners
+        // may not: an angle between two of them can be more than 180 degrees.
         let i = victim.index(outlines.len() - 1);
+        let centre = Point::new(0, 0);
+        prop_assume!(outlines[i..=i + 1].iter().all(|o| o.contains(centre)));
         let mut pushed = marker;
         let target = pushed.placements[i + 1].pose.position;
         pushed.placements[i].pose.position = target;
