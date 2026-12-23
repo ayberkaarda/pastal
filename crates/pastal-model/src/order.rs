@@ -30,7 +30,7 @@ pub struct PieceRules {
 }
 
 /// A piece together with the decisions about it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StylePiece {
     /// The piece from the pattern file, as it should be after the wash.
     pub pattern: PatternPiece,

@@ -7,7 +7,7 @@ use microlp::{
 };
 use pastal_geom::Um;
 
-use crate::{Demand, Lay, Limits, Plan, PlanError, Ratio, search::Search};
+use crate::{Demand, Lay, Limits, OrderLine, Plan, PlanError, Ratio, search::Search};
 
 /// Branches of the search tree that are looked at per model. Counting them
 /// keeps the result independent of the speed of the computer.
@@ -356,7 +356,7 @@ impl Model<'_> {
     pub fn plan(&self, usage: &[Usage]) -> Plan {
         let per_unit = self.limits.plies_per_unit();
         let mut lays = Vec::new();
-        let mut garments = BTreeMap::new();
+        let mut garments: BTreeMap<(String, String), u32> = BTreeMap::new();
         let (mut fabric, mut end_loss) = (0, 0);
         for used in usage {
             let ratio = &self.ratios[used.ratio];
@@ -401,7 +401,14 @@ impl Model<'_> {
             lays,
             fabric: Um(fabric),
             end_loss: Um(end_loss),
-            garments,
+            garments: garments
+                .into_iter()
+                .map(|((size, colour), quantity)| OrderLine {
+                    size,
+                    colour,
+                    quantity,
+                })
+                .collect(),
         }
     }
 }
@@ -412,7 +419,7 @@ mod tests {
     use proptest::prelude::*;
 
     use super::*;
-    use crate::{OrderLine, patterns::Patterns};
+    use crate::patterns::Patterns;
 
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(20))]

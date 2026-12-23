@@ -2,6 +2,7 @@
 
 use pastal_geom::{CleanError, Point, Um};
 use pastal_model::PatternPiece;
+pub use pastal_model::Unit;
 use thiserror::Error;
 
 use super::EntityError;
@@ -27,32 +28,6 @@ pub enum DxfError {
     /// The file is over one of the limits.
     #[error("the file is too large")]
     TooLarge,
-}
-
-/// A unit of length.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Unit {
-    /// Millimetres.
-    Millimetre,
-    /// Centimetres.
-    Centimetre,
-    /// Inches.
-    Inch,
-}
-
-impl Unit {
-    /// All supported units.
-    pub const ALL: [Self; 3] = [Self::Millimetre, Self::Centimetre, Self::Inch];
-
-    /// Millimetres per unit.
-    #[must_use]
-    pub const fn in_mm(self) -> f64 {
-        match self {
-            Self::Millimetre => 1.0,
-            Self::Centimetre => 10.0,
-            Self::Inch => 25.4,
-        }
-    }
 }
 
 /// How the unit was found.

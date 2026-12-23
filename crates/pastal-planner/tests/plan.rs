@@ -108,7 +108,12 @@ fn check(planned: &Planned, order: &[OrderLine], limits: &Limits, markers: &Form
             }
         }
         assert_eq!(fabric, plan.fabric.0);
-        assert_eq!(garments, plan.garments);
+        let listed: BTreeMap<_, _> = plan
+            .garments
+            .iter()
+            .map(|l| ((l.size.clone(), l.colour.clone()), l.quantity))
+            .collect();
+        assert_eq!(garments, listed);
         for line in order.iter().filter(|l| l.quantity > 0) {
             let made = garments
                 .remove(&(line.size.clone(), line.colour.clone()))

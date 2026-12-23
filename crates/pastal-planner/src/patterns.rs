@@ -1,11 +1,6 @@
 //! Size ratios that a marker may have.
 
-use std::collections::BTreeMap;
-
-use crate::{Demand, Limits};
-
-/// Garments per size.
-pub type Ratio = BTreeMap<String, u32>;
+use crate::{Demand, Limits, Ratio};
 
 /// More ratios than this are not considered.
 pub const MAX_PATTERNS: usize = 20_000;
