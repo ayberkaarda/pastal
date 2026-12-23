@@ -97,6 +97,7 @@ test('a failed save is shown until it works again', async ({ app, page }) => {
   const notice = page.getByRole('alert');
   await expect(notice).toContainText('Son değişiklik kaydedilemedi');
   await expect(notice).toContainText('disk full');
+  await expect(page.getByRole('banner')).not.toContainText(/kayded/i);
 
   await page.getByRole('button', { name: 'Şimdi kaydet' }).click();
   await expect(notice).toBeHidden();

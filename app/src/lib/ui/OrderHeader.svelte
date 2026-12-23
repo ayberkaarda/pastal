@@ -72,11 +72,12 @@
     }
   ]);
 
-  const savedNote = $derived(
-    workspace.saved && !workspace.saved.error
-      ? m.saved_at({ time: moment(workspace.saved.at) })
-      : m.saved_always()
-  );
+  /** A failed save has its own notice, so nothing is claimed here. */
+  const savedNote = $derived.by((): string => {
+    const { saved } = workspace;
+    if (!saved) return m.saved_always();
+    return saved.error ? '' : m.saved_at({ time: moment(saved.at) });
+  });
 </script>
 
 <header class="flex items-end gap-6 bg-table px-8 pt-2.5 max-lg:flex-wrap max-lg:gap-3 max-lg:px-4">
