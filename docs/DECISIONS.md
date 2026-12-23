@@ -18,3 +18,6 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | A piece is turned by the smallest angle that lays its grain line along the fabric | The direction of the line is not reliable in practice, and all pieces of a style have to keep their common direction |
 | 2026-12-23 | `encoding_rs` added (Apache-2.0 or MIT, and BSD-3-Clause) | Turkish piece names in Windows code pages; it was in the lockfile already |
 | 2026-12-23 | `libfuzzer-sys` added outside the workspace (MIT or Apache-2.0, and NCSA) | Fuzzing in CI only; it never reaches the user |
+| 2026-12-23 | The solver moves the sides of its shapes inwards by up to 0.02 mm | The engine treats touching sides as a collision, and pieces that exactly fill the width have to fit; the validator still judges the original outlines |
+| 2026-12-23 | Some positions are tried because they line up with other pieces | Random positions practically never lay straight sides exactly together |
+| 2026-12-23 | The solver and the collision engine are optimised in test builds | Without it the property tests take minutes; the internal checks stay on |

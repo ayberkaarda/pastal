@@ -10,8 +10,9 @@ A workshop that repeats an order expects the same marker. A bug report is only u
 
 `result = f(input, seed, iteration budget, engine version)` on the same platform and build.
 
-- The budget counts iterations, not time.
-- Each restart gets its own seed, derived from the main seed and the restart index, and its own `ChaCha` stream. Restarts share nothing while they run.
+- The budget counts moves, not time.
+- Each restart gets its own `ChaCha` stream, chosen by the restart index under the main seed. Within a round, restarts share nothing.
+- A run has ten rounds. All restarts finish a round before anything is exchanged. Then the worse half continues from the markers of the better half. The ranking is by `(length, restart index)`, so it does not depend on which thread was faster.
 - The best result is chosen by `(length, restart index)`, so the order in which threads finish does not matter.
 - Collections with a random iteration order are not used where the order can reach the result.
 
