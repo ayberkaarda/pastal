@@ -46,7 +46,7 @@
   <button
     bind:this={opener}
     type="button"
-    class="flex max-w-full items-center gap-1.5 text-left text-small hover:text-focus"
+    class="flex min-h-[24px] max-w-full items-center gap-1.5 text-left text-small hover:text-focus"
     aria-label="{name}: {m.order_rename()}"
     onclick={() => void begin()}
   >

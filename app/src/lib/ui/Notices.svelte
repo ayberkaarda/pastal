@@ -14,6 +14,8 @@
     saving = true;
     try {
       await commands.saveProject();
+      // No event follows if everything is already on the disk.
+      if (workspace.saved?.error) workspace.saved = null;
     } catch (reason) {
       workspace.failure = toFailure(reason);
     }
