@@ -4,7 +4,7 @@
 
 [English](README.md) | Türkçe
 
-> **Durum.** Masaüstü kabuğu ile geometri çekirdeği, bağımsız pastal doğrulayıcısı ve DXF kalıp okuyucusu hazır. Kesim planı ve yerleştirme henüz yok.
+> **Durum.** Kalıp dosyası okunuyor, eksik kararlar soruluyor, kumaş tanımlanıyor, kesim planlanıyor. Her pastal aranabiliyor, elle düzeltilebiliyor ve [bağımsız doğrulayıcıdan](docs/domain/geometry.md) geçiyor; ölçümler [burada](docs/benchmarks.md). Yazdırma ve kumaş raporu henüz yok.
 
 ## Gerekenler
 

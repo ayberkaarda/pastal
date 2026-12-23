@@ -26,4 +26,6 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | The fs plugin was removed | Rust reads and writes the files itself, so the page needs no access |
 | 2026-12-23 | A dropped piece moves by up to 12 mm to get free of its neighbours | "Snap to contact" in the plan; arrows with a modifier slide a piece until it touches |
 | 2026-12-23 | Only the pieces of the most common material are cut at first | A file often holds lining and interfacing, which lie on another cloth; the user can include them |
+| 2026-12-23 | `@axe-core/playwright` added (MPL-2.0) | Accessibility checks in the browser tests only; it never reaches the user |
+| 2026-12-23 | The texts of a running search do not call its preview valid | A marker is judged by the validator when the search ends, not before |
 | 2026-12-23 | Geometry is optimised in development builds | Judging a marker with 400 pieces takes 0.3 s without it |
