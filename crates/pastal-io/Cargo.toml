@@ -12,9 +12,11 @@ workspace = true
 
 [dependencies]
 encoding_rs.workspace = true
+hayro.workspace = true
 krilla.workspace = true
 pastal-geom.workspace = true
 pastal-model.workspace = true
+skrifa.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
