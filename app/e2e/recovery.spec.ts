@@ -11,6 +11,7 @@ test('work goes on after the page was lost', async ({ app, page }) => {
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Program kapandı, işin duruyor' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Program kapandı' })).toContainText(/\d+ ihlal/);
   await page.getByRole('button', { name: /kaydından sürdür$/ }).click();
   await expect(page.getByRole('heading', { name: /ihlal: / })).toBeVisible();
   // Only the steps that could be undone are gone.

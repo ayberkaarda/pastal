@@ -35,6 +35,8 @@
       const opened = await workspace.inTurn(() => commands.openOrder(card.id));
       order = opened;
       checkpoints = await commands.listCheckpoints();
+      // Opening saved what was still in memory, so the list may tell an older state.
+      workspace.cards = await commands.listOrders();
       const [marker] = markersOf(opened.plans?.plans[opened.plans.chosen]);
       if (marker === undefined || opened.plans?.outdated) return;
       const [view, shapes] = [await commands.getMarker(marker), await commands.getMarkerShapes(marker)];
