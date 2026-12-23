@@ -17,3 +17,12 @@ test('the start screen is in Turkish and loads nothing from elsewhere', async ({
   expect(foreign).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('the bundled font covers the Turkish letters', async ({ page }) => {
+  await page.goto('/');
+  const loaded = await page.evaluate(async () => {
+    const faces = await document.fonts.load("800 18px 'Sofia Sans'", 'ðýþÝÞÐçöü');
+    return faces.length > 0 && faces.every((face) => face.status === 'loaded');
+  });
+  expect(loaded).toBe(true);
+});
