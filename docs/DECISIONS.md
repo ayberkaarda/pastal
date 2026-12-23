@@ -21,3 +21,5 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | The solver moves the sides of its shapes inwards by up to 0.02 mm | The engine treats touching sides as a collision, and pieces that exactly fill the width have to fit; the validator still judges the original outlines |
 | 2026-12-23 | Some positions are tried because they line up with other pieces | Random positions practically never lay straight sides exactly together |
 | 2026-12-23 | The solver and the collision engine are optimised in test builds | Without it the property tests take minutes; the internal checks stay on |
+| 2026-12-23 | `rand`, `rand_chacha` and `rayon` are also used by the planner | They were already in the program for the solver |
+| 2026-12-23 | A round of planning is always finished, even beyond the nesting budget | Otherwise a plan would contain a guessed length |
