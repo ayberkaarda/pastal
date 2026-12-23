@@ -2988,6 +2988,7 @@ name = "pastal-io"
 version = "0.1.0"
 dependencies = [
  "dxf",
+ "encoding_rs",
  "insta",
  "krilla",
  "pastal-geom",
