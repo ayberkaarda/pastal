@@ -82,7 +82,7 @@
       {/each}
     {/if}
   </div>
-  <aside class="flex flex-col gap-4 bg-table py-5 pr-8 pl-6 max-lg:px-4" aria-label={m.plan_aside()}>
+  <aside class="flex flex-col gap-4 bg-table pt-5 pr-8 pl-6 max-lg:px-4 [&_input]:scroll-mb-[220px]" aria-label={m.plan_aside()}>
     {#if plans}<PlanChoice {order} {plans} />{/if}
     {#if plans && current}
       <p class="text-note">{proof}</p>
@@ -96,7 +96,8 @@
         <RoomForm room={order.room} />
       </section>
     {/if}
-    <div class="mt-auto flex flex-col gap-3">
+    <!-- The next step stays in view beside a long list of lays. -->
+    <div class="mt-auto flex flex-col gap-3 bg-table pt-3 pb-5 lg:sticky lg:bottom-0">
       {#if jobs.planFailure}
         <p
           class="flex items-start gap-2.5 rounded-control p-3 font-bold {stopped
