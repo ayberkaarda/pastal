@@ -152,6 +152,10 @@ pub fn solve_from(
         })
         .collect::<Result<Vec<_>, SolveError>>()?;
     for round in 1..=ROUNDS {
+        // Every further round would wait for free threads first.
+        if watch.cancelled() {
+            break;
+        }
         let share = f64::from(round) / f64::from(ROUNDS);
         searches
             .par_iter_mut()

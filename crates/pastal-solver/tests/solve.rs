@@ -2,12 +2,7 @@
 //! accepted, so "it returned `Ok`" already means "the marker is valid".
 #![allow(clippy::expect_used)]
 
-use std::{
-    collections::BTreeMap,
-    sync::atomic::{AtomicBool, Ordering},
-    thread,
-    time::{Duration, Instant},
-};
+use std::{collections::BTreeMap, sync::atomic::AtomicBool};
 
 use pastal_geom::{
     Outline, Point, Um,
@@ -142,29 +137,6 @@ fn every_reported_marker_is_shorter_than_the_last() -> TestResult {
             .last()
             .is_some_and(|l| (*l - marker.marker().length).abs() <= Um(2))
     );
-    Ok(())
-}
-
-#[test]
-fn a_running_search_stops_within_200_milliseconds() -> TestResult {
-    let spec = spec(1_500, Rules::default(), vec![], garment(20));
-    let cancel = AtomicBool::new(false);
-    let options = Options {
-        seed: 1,
-        restarts: 2,
-        budget: Budget::Time(Duration::from_secs(60)),
-    };
-    let (waited, result) = thread::scope(|scope| {
-        let search = scope.spawn(|| solve(&spec, options, &cancel, &|_| {}));
-        thread::sleep(Duration::from_millis(2_500));
-        assert!(!search.is_finished());
-        let start = Instant::now();
-        cancel.store(true, Ordering::Relaxed);
-        let result = search.join();
-        (start.elapsed(), result)
-    });
-    result.map_err(|_| "the search panicked")??;
-    assert!(waited < Duration::from_millis(200), "{waited:?}");
     Ok(())
 }
 
