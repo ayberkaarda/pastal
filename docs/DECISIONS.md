@@ -23,3 +23,7 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | The solver and the collision engine are optimised in test builds | Without it the property tests take minutes; the internal checks stay on |
 | 2026-12-23 | `rand`, `rand_chacha` and `rayon` are also used by the planner | They were already in the program for the solver |
 | 2026-12-23 | A round of planning is always finished, even beyond the nesting budget | Otherwise a plan would contain a guessed length |
+| 2026-12-23 | The fs plugin was removed | Rust reads and writes the files itself, so the page needs no access |
+| 2026-12-23 | A dropped piece moves by up to 12 mm to get free of its neighbours | "Snap to contact" in the plan; arrows with a modifier slide a piece until it touches |
+| 2026-12-23 | Only the pieces of the most common material are cut at first | A file often holds lining and interfacing, which lie on another cloth; the user can include them |
+| 2026-12-23 | Geometry is optimised in development builds | Judging a marker with 400 pieces takes 0.3 s without it |
