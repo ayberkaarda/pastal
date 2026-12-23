@@ -17,7 +17,8 @@
 
   let { flaws, opened, open, add, save }: Props = $props();
 
-  let heading: HTMLElement;
+  /** Gone if the screen was left in the meantime. */
+  let heading: HTMLElement | null = $state(null);
 
   const FIELDS = $derived([
     { key: 'x', label: m.flaw_x() },
@@ -33,7 +34,7 @@
   async function remove(index: number): Promise<void> {
     open(null);
     await save((now) => now.filter((_, i) => i !== index));
-    heading.focus();
+    heading?.focus();
   }
 </script>
 
