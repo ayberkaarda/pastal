@@ -133,7 +133,7 @@ impl<'a> Layout<'a> {
         let range = |low: f32, high: f32| (low, high.max(low));
         Room {
             x: range(-bounds.x_min, self.length - bounds.x_max),
-            y: range(-bounds.y_min, self.problem.width - bounds.y_max),
+            y: self.problem.room_across(item, direction),
         }
     }
 

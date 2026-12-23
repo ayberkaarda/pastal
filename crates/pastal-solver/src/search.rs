@@ -5,6 +5,7 @@ use rand_chacha::ChaCha8Rng;
 
 use crate::{
     SolveError,
+    lattice::{Garment, Matching, Phase},
     layout::{Entity, Layout, Room, Scratch, Spot},
     problem::Problem,
     watch::Watch,
@@ -25,6 +26,9 @@ const STRIKES: usize = 3;
 /// persists, and shrinks slowly afterwards.
 const WEIGHT_GROWTH: (f32, f32) = (1.1, 1.5);
 const WEIGHT_DECAY: f32 = 0.95;
+/// How often an item tries to move together with the items that share its
+/// place in the pattern.
+const SHIFT_CHANCE: f64 = 0.2;
 /// Part of the strip that is cut off per step: first, largest and smallest.
 const EXPLORE_STEPS: (f32, f32, f32) = (0.02, 0.02, 0.001);
 const COMPRESS_STEPS: (f32, f32) = (0.0005, 0.000_01);
@@ -117,11 +121,15 @@ impl<'a> Search<'a> {
         };
         order.sort_by(|a, b| size(b).total_cmp(&size(a)));
         let mut end = 0.0f32;
+        let quarters: Vec<usize> = (self.problem.garments.iter())
+            .map(|g| g.quarters[self.rng.random_range(0..g.quarters.len())])
+            .collect();
         for item in order {
             if self.watch.cancelled() {
                 return None;
             }
-            let spot = self.first_fit(item, end);
+            let quarter = self.problem.items[item].garment.map_or(0, |g| quarters[g]);
+            let spot = self.first_fit(item, quarter, end);
             self.layout.place(item, spot);
             end = self.layout.used_length();
         }
@@ -129,20 +137,64 @@ impl<'a> Search<'a> {
         Some(())
     }
 
-    fn first_fit(&mut self, item: usize, end: f32) -> Spot {
-        let allowed = &self.problem.items[item].allowed;
-        // Behind everything else there is always room, except for flaws.
-        self.layout.length = self.problem.longest;
-        let direction = allowed[0];
-        let mut best = Spot {
-            direction,
-            x: self.layout.room(item, direction).x.0 + end,
-            y: self.layout.room(item, direction).y.0,
+    /// The phase of the placed items that this one has to match, or a new one.
+    fn starting_phase(&mut self, item: usize, quarter: usize) -> Option<Phase> {
+        let Matching::Shared(group) = self.problem.items[item].matching? else {
+            return self.problem.first_phase(item, 0.0);
         };
-        let step = 1.0f32.max(self.problem.width * 0.01);
-        let last = self.layout.room(item, direction).x.1;
-        while self.layout.collides(item, best, &mut self.scratch) && best.x < last {
-            best.x += step;
+        let group = &self.problem.groups[group];
+        let placed = group
+            .items
+            .iter()
+            .find_map(|i| Some((*i, self.layout.spots[*i]?)));
+        match placed {
+            Some((other, spot)) => self.problem.phase_at(other, spot),
+            None => {
+                let across = &group.across[quarter];
+                let y = across[self.rng.random_range(0..across.len())];
+                self.problem.first_phase(item, y)
+            }
+        }
+    }
+
+    fn first_fit(&mut self, item: usize, quarter: usize, end: f32) -> Spot {
+        let problem = self.problem;
+        let allowed = problem.directions(item, quarter);
+        let phase = self.starting_phase(item, quarter);
+        // Behind everything else there is always room, except for flaws.
+        self.layout.length = problem.longest;
+        let behind = |layout: &Layout<'_>, direction: usize, x: f32| {
+            let room = layout.room(item, direction);
+            let spot = Spot {
+                direction,
+                x: room.x.0 + x,
+                y: room.y.0,
+            };
+            let ahead = Room {
+                x: (spot.x.min(room.x.1), room.x.1),
+                ..room
+            };
+            problem.snap(item, spot, phase, ahead)
+        };
+        let (direction, mut best) = allowed
+            .iter()
+            .find_map(|d| Some((*d, behind(&self.layout, *d, end)?)))
+            .unwrap_or((
+                allowed[0],
+                Spot {
+                    direction: allowed[0],
+                    x: 0.0,
+                    y: 0.0,
+                },
+            ));
+        let step = 1.0f32.max(problem.width * 0.01);
+        let mut x = end;
+        while self.layout.collides(item, best, &mut self.scratch) {
+            x += step;
+            match behind(&self.layout, direction, x) {
+                Some(next) if x < problem.longest => best = next,
+                _ => break,
+            }
         }
         let far = best.x;
         let score = |s: Spot| s.x + 0.05 * s.y;
@@ -155,11 +207,15 @@ impl<'a> Search<'a> {
             } else {
                 random_spot(&mut self.rng, direction, room)
             };
+            match problem.snap(item, spot, phase, room) {
+                Some(snapped) => spot = snapped,
+                None => continue,
+            }
             if score(spot) >= score(best) || self.layout.collides(item, spot, &mut self.scratch) {
                 continue;
             }
             // Slide towards the start and the lower edge.
-            let mut step = self.problem.width * 0.1;
+            let mut step = first_step(phase, problem.width * 0.1);
             while step > 0.05 {
                 let left = Spot {
                     x: (spot.x - step).max(room.x.0),
@@ -169,9 +225,13 @@ impl<'a> Search<'a> {
                     y: (spot.y - step).max(room.y.0),
                     ..spot
                 };
-                let next = [left, down].into_iter().find(|next| {
-                    *next != spot && !self.layout.collides(item, *next, &mut self.scratch)
-                });
+                let next = [left, down]
+                    .into_iter()
+                    .filter_map(|next| problem.snap(item, next, phase, room))
+                    .find(|next| {
+                        score(*next) < score(spot)
+                            && !self.layout.collides(item, *next, &mut self.scratch)
+                    });
                 match next {
                     Some(next) => spot = next,
                     None => step *= 0.5,
@@ -195,14 +255,19 @@ impl<'a> Search<'a> {
         let mut failed: Vec<(f32, Vec<Spot>)> = Vec::new();
         while !self.stopped(share) && best.length > self.problem.shortest {
             let target = (best.length * (1.0 - step)).max(self.problem.shortest);
-            self.shorten(target);
+            if !self.shorten(target) {
+                // The pattern does not allow a shorter strip like this.
+                self.disturb();
+            }
             loop {
                 if self.separate(share, PATIENCE, STRIKES) {
-                    if let Some(found) = self.found() {
+                    if let Some(found) = self.found()
+                        && found.length < best.length
+                    {
                         *best = found;
                         self.watch.report(best.length, &best.spots);
                     }
-                    self.layout.length = best.length;
+                    self.restore(best);
                     failed.clear();
                     step = (step * 1.5).min(largest);
                     break;
@@ -228,7 +293,7 @@ impl<'a> Search<'a> {
                     let spots = spots.clone();
                     self.set_spots(&spots);
                 }
-                self.swap_large_pieces();
+                self.disturb();
             }
         }
         self.explore_step = step;
@@ -240,9 +305,11 @@ impl<'a> Search<'a> {
         let (_, smallest) = COMPRESS_STEPS;
         let mut step = self.compress_step;
         while !self.stopped(share) && step >= smallest && best.length > self.problem.shortest {
-            self.shorten((best.length * (1.0 - step)).max(self.problem.shortest));
-            if self.separate(share, PATIENCE / 2, STRIKES)
+            let shorter = self.shorten((best.length * (1.0 - step)).max(self.problem.shortest));
+            if shorter
+                && self.separate(share, PATIENCE / 2, STRIKES)
                 && let Some(found) = self.found()
+                && found.length < best.length
             {
                 *best = found;
                 self.watch.report(best.length, &best.spots);
@@ -255,23 +322,221 @@ impl<'a> Search<'a> {
     }
 
     /// Makes the strip shorter at a random place: everything behind it moves
-    /// towards the start.
-    fn shorten(&mut self, length: f32) {
+    /// towards the start. Returns `false` if the pattern of the fabric keeps
+    /// some piece from getting closer to the start.
+    fn shorten(&mut self, length: f32) -> bool {
         // Counted, so that even steps without any move use up the budget.
         self.moves += 1;
-        let cut = self.layout.length - length;
         let place = self.rng.random_range(0.0..self.layout.length.max(1.0));
+        let length = length.max(self.shortest_on_pattern());
+        let cut = self.layout.length - length;
+        if cut <= 0.0 {
+            return false;
+        }
         self.layout.length = length;
         for item in 0..self.problem.items.len() {
             if let Some(spot) = self.layout.spots[item] {
                 let room = self.layout.room(item, spot.direction);
                 let x = if spot.x > place { spot.x - cut } else { spot.x };
                 let x = x.clamp(room.x.0, room.x.1);
-                if x != spot.x {
-                    self.layout.place(item, Spot { x, ..spot });
+                let phase = self.problem.phase_at(item, spot);
+                let next = self.problem.snap(item, Spot { x, ..spot }, phase, room);
+                if let Some(next) = next.filter(|next| *next != spot) {
+                    self.layout.place(item, next);
                 }
             }
         }
+        true
+    }
+
+    /// The shortest strip in which every matched item still has a position,
+    /// with the directions and phases that they have now.
+    fn shortest_on_pattern(&self) -> f32 {
+        if self.problem.lattice.repeat.0.is_none() {
+            return 0.0;
+        }
+        (0..self.problem.items.len())
+            .filter_map(|item| {
+                let spot = self.layout.spots[item]?;
+                let phase = self.problem.phase_at(item, spot)?;
+                let bounds = self.problem.oriented(item, spot.direction).shape.bbox();
+                let room = Room {
+                    x: (-bounds.x_min, f32::MAX),
+                    y: (f32::MIN, f32::MAX),
+                };
+                let start = Spot {
+                    x: -bounds.x_min,
+                    ..spot
+                };
+                Some(self.problem.snap(item, start, phase.into(), room)?.x + bounds.x_max)
+            })
+            .fold(0.0, f32::max)
+    }
+
+    /// A larger change, for when small moves do not help any more.
+    fn disturb(&mut self) {
+        let turnable = |g: &&Garment| g.quarters.len() > 1;
+        let garments = self.problem.garments.iter().filter(turnable).count();
+        let groups = self.problem.groups.len();
+        let kinds = 1 + usize::from(garments > 0) + usize::from(groups > 0);
+        let kind = if kinds > 1 {
+            self.rng.random_range(0..kinds)
+        } else {
+            0
+        };
+        match kind {
+            0 => self.swap_large_pieces(),
+            1 if garments > 0 => {
+                let chosen = self.rng.random_range(0..garments);
+                if let Some(garment) = self.problem.garments.iter().filter(turnable).nth(chosen) {
+                    self.turn_garment(garment);
+                }
+            }
+            _ => {
+                let group = self.rng.random_range(0..groups);
+                self.shift_group(group, false);
+            }
+        }
+    }
+
+    /// Turns all items of a garment, each in its place.
+    fn turn_garment(&mut self, garment: &Garment) {
+        let problem = self.problem;
+        let Some(now) = garment.items.first().and_then(|i| {
+            let spot = self.layout.spots[*i]?;
+            Some(problem.oriented(*i, spot.direction).quarter)
+        }) else {
+            return;
+        };
+        let others: Vec<usize> = garment
+            .quarters
+            .iter()
+            .copied()
+            .filter(|q| *q != now)
+            .collect();
+        let quarter = others[self.rng.random_range(0..others.len())];
+        // Items that share a phase have to agree on a new one.
+        let mut phases: Vec<(usize, Phase)> = Vec::new();
+        let mut turned = Vec::with_capacity(garment.items.len());
+        for &item in &garment.items {
+            let Some(spot) = self.layout.spots[item] else {
+                return;
+            };
+            let phase = match problem.items[item].matching {
+                Some(Matching::Shared(group)) => match phases.iter().find(|(g, _)| *g == group) {
+                    Some((_, phase)) => Some(*phase),
+                    None => {
+                        let across = &problem.groups[group].across[quarter];
+                        let y = across[self.rng.random_range(0..across.len())];
+                        let phase = problem.phase_at(item, spot).map(|mut phase| {
+                            phase.y.base = y;
+                            phase
+                        });
+                        phases.extend(phase.map(|phase| (group, phase)));
+                        phase
+                    }
+                },
+                _ => problem.phase_at(item, spot),
+            };
+            let allowed = problem.directions(item, quarter);
+            let first = self.rng.random_range(0..allowed.len());
+            let next = (0..allowed.len()).find_map(|i| {
+                let direction = allowed[(first + i) % allowed.len()];
+                self.near(item, Spot { direction, ..spot }, phase)
+            });
+            let Some(next) = next else {
+                return;
+            };
+            turned.push((item, next));
+        }
+        for (item, spot) in turned {
+            self.layout.place(item, spot);
+        }
+    }
+
+    /// Moves all items of a group by the same amount, so that they still
+    /// match. With `only_better`, the move is undone unless it helps.
+    fn shift_group(&mut self, group: usize, only_better: bool) {
+        let problem = self.problem;
+        let items = &problem.groups[group].items;
+        let (repeat, steps) = (problem.lattice.repeat, problem.lattice.steps());
+        // Small and large shifts are equally likely.
+        let scale = 0.5 * self.rng.random_range(-6.0f64..=0.0).exp2();
+        let mut amount = |repeat: Option<f64>, step: Option<f64>| {
+            let random = self.rng.random_range(-1.0..=1.0) * scale;
+            match (repeat, step) {
+                (Some(repeat), Some(step)) => {
+                    let by = (random * repeat / step).round() * step;
+                    if by == 0.0 { step.copysign(random) } else { by }
+                }
+                _ => 0.0,
+            }
+        };
+        let (dx, dy) = (amount(repeat.0, steps.0), amount(repeat.1, steps.1));
+        let mut old = Vec::with_capacity(items.len());
+        let mut new = Vec::with_capacity(items.len());
+        for &item in items {
+            let Some(spot) = self.layout.spots[item] else {
+                return;
+            };
+            let phase = problem.phase_at(item, spot).map(|p| p.shifted(dx, dy));
+            let moved = Spot {
+                x: spot.x + dx as f32,
+                y: spot.y + dy as f32,
+                ..spot
+            };
+            let Some(next) = self.near(item, moved, phase) else {
+                return;
+            };
+            old.push((item, spot));
+            new.push((item, next));
+        }
+        if !only_better {
+            for (item, spot) in new {
+                self.layout.place(item, spot);
+            }
+            return;
+        }
+        let before = self.weighted(items);
+        self.put(&new);
+        if self.weighted(items) >= before {
+            self.put(&old);
+        }
+    }
+
+    fn put(&mut self, spots: &[(usize, Spot)]) {
+        for (item, spot) in spots {
+            self.layout.place(*item, *spot);
+        }
+        for (item, _) in spots {
+            self.measure(*item);
+        }
+    }
+
+    /// The weighted overlap of some items.
+    fn weighted(&self, items: &[usize]) -> f32 {
+        items
+            .iter()
+            .map(|item| {
+                let row = item * self.columns..(item + 1) * self.columns;
+                self.overlaps[row.clone()]
+                    .iter()
+                    .zip(&self.weights[row])
+                    .map(|(overlap, weight)| overlap * weight)
+                    .sum::<f32>()
+            })
+            .sum()
+    }
+
+    /// The closest position inside the strip that meets the pattern.
+    fn near(&self, item: usize, spot: Spot, phase: Option<Phase>) -> Option<Spot> {
+        let room = self.layout.room(item, spot.direction);
+        let inside = Spot {
+            x: spot.x.clamp(room.x.0, room.x.1),
+            y: spot.y.clamp(room.y.0, room.y.1),
+            ..spot
+        };
+        self.problem.snap(item, inside, phase, room)
     }
 
     fn swap_large_pieces(&mut self) {
@@ -309,16 +574,14 @@ impl<'a> Search<'a> {
         let Some(sb) = self.layout.spots[b] else {
             return;
         };
-        for (item, to) in [(a, sb), (b, sa)] {
-            let allowed = &self.problem.items[item].allowed;
+        for (item, from, to) in [(a, sa, sb), (b, sb, sa)] {
+            let quarter = self.problem.oriented(item, from.direction).quarter;
+            let allowed = self.problem.directions(item, quarter);
             let direction = allowed[self.rng.random_range(0..allowed.len())];
-            let room = self.layout.room(item, direction);
-            let spot = Spot {
-                direction,
-                x: to.x.clamp(room.x.0, room.x.1),
-                y: to.y.clamp(room.y.0, room.y.1),
-            };
-            self.layout.place(item, spot);
+            let phase = self.problem.phase_at(item, from);
+            if let Some(spot) = self.near(item, Spot { direction, ..to }, phase) {
+                self.layout.place(item, spot);
+            }
         }
     }
 
@@ -380,9 +643,17 @@ impl<'a> Search<'a> {
         let Some(current) = self.layout.spots[item] else {
             return;
         };
+        if let Some(Matching::Shared(group)) = self.problem.items[item].matching
+            && self.rng.random_bool(SHIFT_CHANCE)
+        {
+            self.shift_group(group, true);
+            return;
+        }
+        let phase = self.problem.phase_at(item, current);
         let start = self.cost(item, current, f32::INFINITY);
         let mut best: Vec<(f32, Spot)> = vec![(start, current)];
-        let allowed = &self.problem.items[item].allowed;
+        let quarter = self.problem.oriented(item, current.direction).quarter;
+        let allowed = self.problem.directions(item, quarter);
         let reach = self
             .problem
             .oriented(item, current.direction)
@@ -401,6 +672,9 @@ impl<'a> Search<'a> {
                 }
                 random_spot(&mut self.rng, direction, room)
             };
+            let Some(spot) = self.problem.snap(item, spot, phase, room) else {
+                continue;
+            };
             let limit = if best.len() < REFINED + 1 {
                 f32::INFINITY
             } else {
@@ -416,10 +690,10 @@ impl<'a> Search<'a> {
         let side = self.problem.oriented(item, current.direction);
         let side = side.length().min(side.width());
         for candidate in &mut best {
-            *candidate = self.descend(item, *candidate, side * 0.02, side * 0.002);
+            *candidate = self.descend(item, *candidate, phase, (side * 0.02, side * 0.002));
         }
         if let Some(candidate) = best.iter().copied().min_by(|a, b| a.0.total_cmp(&b.0)) {
-            let (cost, spot) = self.descend(item, candidate, side * 0.002, side * 0.0001);
+            let (cost, spot) = self.descend(item, candidate, phase, (side * 0.002, side * 0.0001));
             if cost < start {
                 self.layout.place(item, spot);
                 self.measure(item);
@@ -464,10 +738,19 @@ impl<'a> Search<'a> {
     }
 
     /// Follows the axes and diagonals downhill with adaptive steps.
-    fn descend(&mut self, item: usize, from: (f32, Spot), step: f32, limit: f32) -> (f32, Spot) {
+    fn descend(
+        &mut self,
+        item: usize,
+        from: (f32, Spot),
+        phase: Option<Phase>,
+        (step, limit): (f32, f32),
+    ) -> (f32, Spot) {
         let room = self.layout.room(item, from.1.direction);
         let (mut cost, mut spot) = from;
-        let mut steps = (step, step);
+        let axis_step = |axis: Option<f64>| axis.map_or(step, |repeat| step.max(repeat as f32));
+        let mut steps = phase.map_or((step, step), |phase| {
+            (axis_step(phase.x.step), axis_step(phase.y.step))
+        });
         while cost > 0.0 && (steps.0 > limit || steps.1 > limit) {
             let axis = self.rng.random_range(0..4u8);
             let (dx, dy) = match axis {
@@ -482,6 +765,9 @@ impl<'a> Search<'a> {
                     x: (spot.x + sign * dx).clamp(room.x.0, room.x.1),
                     y: (spot.y + sign * dy).clamp(room.y.0, room.y.1),
                     ..spot
+                };
+                let Some(next) = self.problem.snap(item, next, phase, room) else {
+                    continue;
                 };
                 if next == spot {
                     continue;
@@ -620,4 +906,14 @@ fn random_spot(rng: &mut ChaCha8Rng, direction: usize, room: Room) -> Spot {
 fn narrowed(range: (f32, f32), center: f32, reach: f32) -> (f32, f32) {
     let low = (center - reach).clamp(range.0, range.1);
     (low, (center + reach).clamp(low, range.1))
+}
+
+/// The first step of a slide. On a pattern it has to reach the next repeat.
+fn first_step(phase: Option<Phase>, step: f32) -> f32 {
+    let repeats = phase.map(|phase| [phase.x.step, phase.y.step]);
+    repeats
+        .into_iter()
+        .flatten()
+        .flatten()
+        .fold(step, |step, repeat| step.max(repeat as f32))
 }

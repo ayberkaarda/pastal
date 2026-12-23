@@ -8,10 +8,14 @@ use jagua_rs::geometry::{
 };
 use pastal_geom::{
     Outline, Point, Pose, Rotation, Um, simplify_outward,
-    validator::{MarkerSpec, PieceId, Placement},
+    validator::{MarkerSpec, PieceId, Placement, StripeRule},
 };
 
-use crate::SolveError;
+use crate::{
+    SolveError,
+    lattice::{Garment, Group, Lattice, Matching, Phase, garments},
+    layout::{Room, Spot},
+};
 
 /// Circles that stand for a shape when overlaps are measured. More circles are
 /// drawn while less of the area is covered.
@@ -39,6 +43,10 @@ pub(crate) struct Oriented {
     pub shape: SPolygon,
     /// Where the origin of the piece lies in the coordinates of `shape`.
     pub origin: (f64, f64),
+    /// Where the matching point lies in the coordinates of `shape`.
+    pub reference: (f64, f64),
+    /// The nearest quarter turn, from 0 to 3.
+    pub quarter: usize,
 }
 
 impl Oriented {
@@ -47,6 +55,7 @@ impl Oriented {
         mirrored: bool,
         rotation: Rotation,
         (gap, inset): (Um, f64),
+        stripe: Option<StripeRule>,
     ) -> Result<Self, SolveError> {
         let pose = Pose {
             mirrored,
@@ -85,6 +94,12 @@ impl Oriented {
             rotation,
             shape,
             origin: (-center.0, -center.1),
+            reference: stripe.map_or((0.0, 0.0), |rule| {
+                let p = pose.apply(rule.reference);
+                (p.x.to_mm() - center.0, p.y.to_mm() - center.1)
+            }),
+            quarter: usize::try_from(rotation.nearest_quarter().millidegrees() / 90_000)
+                .unwrap_or(0),
         })
     }
 
@@ -107,6 +122,10 @@ pub(crate) struct Item {
     /// The usable entries of that list: this copy may have to be mirrored.
     pub allowed: Vec<usize>,
     pub min_quality: u8,
+    /// Index into [`Problem::garments`], if garments have to keep a direction.
+    pub garment: Option<usize>,
+    /// How the item has to meet the pattern of the fabric.
+    pub matching: Option<Matching>,
 }
 
 pub(crate) struct Zone {
@@ -119,6 +138,9 @@ pub(crate) struct Problem {
     /// All directions per piece. Copies share them.
     pub shapes: Vec<Vec<Oriented>>,
     pub zones: Vec<Zone>,
+    pub garments: Vec<Garment>,
+    pub groups: Vec<Group>,
+    pub lattice: Lattice,
     /// Usable width in millimetres, including the part of the gap that may
     /// hang over at both sides.
     pub width: f32,
@@ -142,6 +164,8 @@ impl Problem {
         let mut area = 0.0;
         let mut shortest = 0.0f32;
         let mut items = Vec::new();
+        // The garment of each item.
+        let mut numbers = Vec::new();
         let mut shapes = Vec::new();
         let mut longest = 0.0;
         for (id, piece) in spec.pieces() {
@@ -166,7 +190,8 @@ impl Problem {
                 {
                     // The simplified outline must not make a piece too wide.
                     for outline in [&simple, &piece.outline] {
-                        let oriented = Oriented::new(outline, mirrored, rotation, (gap, inset))?;
+                        let oriented =
+                            Oriented::new(outline, mirrored, rotation, (gap, inset), piece.stripe)?;
                         if oriented.width() <= width {
                             directions.push(oriented);
                             break;
@@ -197,7 +222,10 @@ impl Problem {
                     shapes: shapes.len(),
                     allowed,
                     min_quality: piece.min_quality,
+                    garment: None,
+                    matching: None,
                 });
+                numbers.push(copy.garment);
             }
             shapes.push(directions);
         }
@@ -220,15 +248,68 @@ impl Problem {
                 quality: flaw.quality,
             });
         }
-        Ok(Self {
+        let mut problem = Self {
             items,
             shapes,
             zones,
+            garments: Vec::new(),
+            groups: Vec::new(),
+            lattice: Lattice::new(spec.fabric()),
             width,
             margin,
             longest,
             shortest: shortest.max((area / spec.fabric().usable_width.to_mm() * 0.999) as f32),
             inset: inset as f32,
+        };
+        problem.match_pattern(spec, &numbers)?;
+        if spec.rules().one_direction_per_garment {
+            problem.garments = garments(&mut problem.items, &problem.shapes, &numbers)?;
+        }
+        problem.check_phases()?;
+        // Every matched piece, and every flaw, may leave up to one repeat.
+        let matched = problem
+            .items
+            .iter()
+            .filter(|i| i.matching.is_some())
+            .count();
+        if let (Some(repeat), true) = (problem.lattice.repeat.0, matched > 0) {
+            problem.longest += repeat as f32 * (matched * (1 + problem.zones.len())) as f32;
+        }
+        Ok(problem)
+    }
+
+    /// Where the centre of an item may be across the fabric.
+    pub fn room_across(&self, item: usize, direction: usize) -> (f32, f32) {
+        let bounds = self.oriented(item, direction).shape.bbox();
+        let low = -bounds.y_min;
+        (low, (self.width - bounds.y_max).max(low))
+    }
+
+    /// The directions of an item that keep the direction of its garment.
+    pub fn directions(&self, item: usize, quarter: usize) -> &[usize] {
+        let item = &self.items[item];
+        match item.garment {
+            Some(garment) => {
+                let garment = &self.garments[garment];
+                garment
+                    .directions
+                    .get(&(item.shapes, item.copy, quarter))
+                    .map_or(&[], Vec::as_slice)
+            }
+            None => &item.allowed,
+        }
+    }
+
+    /// The closest position in the room where the item meets the pattern.
+    pub fn snap(&self, item: usize, spot: Spot, phase: Option<Phase>, room: Room) -> Option<Spot> {
+        let Some(phase) = phase else {
+            return Some(spot);
+        };
+        let reference = self.oriented(item, spot.direction).reference;
+        Some(Spot {
+            x: phase.x.snap(spot.x, reference.0, room.x)?,
+            y: phase.y.snap(spot.y, reference.1, room.y)?,
+            ..spot
         })
     }
 
@@ -259,7 +340,8 @@ impl Problem {
 
 /// Quarter turns, and five steps within the tilt if one is allowed.
 fn rotations(quarters: [bool; 4], tilt: i32) -> impl Iterator<Item = Rotation> {
-    let tilt = tilt.min(45_000);
+    // At 45 degrees the nearest quarter turn would be another one.
+    let tilt = tilt.min(44_999);
     let tilts = if tilt == 0 {
         vec![0]
     } else {

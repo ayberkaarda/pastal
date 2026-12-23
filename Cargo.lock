@@ -3026,6 +3026,7 @@ dependencies = [
  "criterion",
  "jagua-rs",
  "pastal-geom",
+ "pastal-model",
  "proptest",
  "rand",
  "rand_chacha",
