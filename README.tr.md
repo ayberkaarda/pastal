@@ -4,7 +4,7 @@
 
 [English](README.md) | Türkçe
 
-> **Durum.** Temel hazır: çalışma alanı, masaüstü kabuğu, denetimler ve tasarım kararları. Kalıp içe aktarma, kesim planı ve yerleştirme henüz yok.
+> **Durum.** Masaüstü kabuğu ile geometri çekirdeği ve bağımsız pastal doğrulayıcısı hazır. Kalıp içe aktarma, kesim planı ve yerleştirme henüz yok.
 
 ## Gerekenler
 
@@ -20,3 +20,7 @@ just setup    # arayüz paketlerini kurar
 just check    # CI'ın denetlediği her şey
 just smoke    # uygulamayı derler, açılışını gizli pencereyle dener
 ```
+
+## Lisans
+
+Apache-2.0, bkz. [LICENSE](LICENSE). Uygulamadaki yazı tipleri SIL Open Font License 1.1 ile lisanslıdır.
