@@ -3091,7 +3091,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-app"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "pastal-io",
@@ -3109,7 +3109,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "pastal-geom",
  "pastal-io",
@@ -3122,7 +3122,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-geom"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "geo",
  "proptest",
@@ -3132,7 +3132,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-io"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "dxf",
  "encoding_rs",
@@ -3149,7 +3149,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-model"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "pastal-geom",
  "proptest",
@@ -3159,7 +3159,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-planner"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "microlp",
  "pastal-geom",
@@ -3173,7 +3173,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-project"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "pastal-geom",
  "pastal-io",
@@ -3190,7 +3190,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-solver"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "criterion",
  "jagua-rs",
@@ -3205,7 +3205,7 @@ dependencies = [
 
 [[package]]
 name = "pastal-store"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "pastal-geom",
  "pastal-model",
