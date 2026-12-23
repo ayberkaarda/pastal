@@ -16,6 +16,7 @@ CREATE TABLE source (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     file_name TEXT NOT NULL,
     unit TEXT NOT NULL,
+    layers TEXT NOT NULL,
     content BLOB NOT NULL
 ) STRICT;
 CREATE TABLE piece (
@@ -48,15 +49,16 @@ CREATE TABLE order_line (
 CREATE TABLE cut_plan (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     chosen INTEGER NOT NULL,
+    outdated INTEGER NOT NULL,
     planned TEXT NOT NULL
 ) STRICT;
 CREATE TABLE marker (
-    lay INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     ratio TEXT NOT NULL,
     length INTEGER NOT NULL
 ) STRICT;
 CREATE TABLE placement (
-    lay INTEGER NOT NULL REFERENCES marker (lay),
+    marker INTEGER NOT NULL REFERENCES marker (id),
     position INTEGER NOT NULL,
     piece INTEGER NOT NULL REFERENCES piece (id),
     copy INTEGER NOT NULL,
@@ -65,10 +67,10 @@ CREATE TABLE placement (
     x INTEGER NOT NULL,
     y INTEGER NOT NULL,
     locked INTEGER NOT NULL,
-    PRIMARY KEY (lay, position)
+    PRIMARY KEY (marker, position)
 ) STRICT, WITHOUT ROWID;
 CREATE TABLE solver_run (
-    lay INTEGER PRIMARY KEY REFERENCES marker (lay),
+    marker INTEGER PRIMARY KEY REFERENCES marker (id),
     seed TEXT NOT NULL,
     restarts INTEGER NOT NULL,
     moves INTEGER,

@@ -165,8 +165,13 @@ impl Store {
     /// Fails if the file cannot be written.
     pub fn set_source(&mut self, source: &Source, content: &[u8]) -> Result<(), StoreError> {
         self.connection.execute(
-            "INSERT OR REPLACE INTO source VALUES (1, ?1, ?2, ?3)",
-            params![source.file_name, json(&source.unit)?, content],
+            "INSERT OR REPLACE INTO source VALUES (1, ?1, ?2, ?3, ?4)",
+            params![
+                source.file_name,
+                json(&source.unit)?,
+                json(&source.layers)?,
+                content
+            ],
         )?;
         Ok(())
     }
@@ -217,14 +222,16 @@ impl Store {
         project.min_gap = Um(min_gap);
         project.room = parse(&room)?;
         let source = c
-            .query_row("SELECT file_name, unit FROM source", [], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            .query_row("SELECT file_name, unit, layers FROM source", [], |row| {
+                let text = |index: usize| row.get::<_, String>(index);
+                Ok((text(0)?, text(1)?, text(2)?))
             })
             .optional()?;
-        if let Some((file_name, unit)) = source {
+        if let Some((file_name, unit, layers)) = source {
             project.source = Source {
                 file_name,
                 unit: parse(&unit)?,
+                layers: parse(&layers)?,
             };
         }
         let fabric: String = c.query_row("SELECT definition FROM fabric", [], |row| row.get(0))?;
@@ -289,14 +296,23 @@ impl Store {
         project.order = lines.collect::<Result<_, _>>()?;
         let plan = self
             .connection
-            .query_row("SELECT chosen, planned FROM cut_plan", [], |row| {
-                Ok((row.get::<_, usize>(0)?, row.get::<_, String>(1)?))
-            })
+            .query_row(
+                "SELECT chosen, planned, outdated FROM cut_plan",
+                [],
+                |row| {
+                    Ok((
+                        row.get::<_, usize>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get(2)?,
+                    ))
+                },
+            )
             .optional()?;
-        if let Some((chosen, planned)) = plan {
+        if let Some((chosen, planned, outdated)) = plan {
             let set = PlanSet {
                 planned: parse(&planned)?,
                 chosen,
+                outdated,
             };
             if chosen >= set.planned.plans.len() {
                 return Err(StoreError::Damaged("the chosen plan is missing".into()));
@@ -309,7 +325,7 @@ impl Store {
     fn read_markers(&self, project: &mut Project) -> Result<(), StoreError> {
         let c = &self.connection;
         let mut markers: BTreeMap<usize, LayMarker> = BTreeMap::new();
-        let mut query = c.prepare("SELECT lay, ratio, length FROM marker")?;
+        let mut query = c.prepare("SELECT id, ratio, length FROM marker")?;
         let mut rows = query.query([])?;
         while let Some(row) = rows.next()? {
             let marker = LayMarker {
@@ -324,10 +340,10 @@ impl Store {
             markers.insert(row.get(0)?, marker);
         }
         let lost = || StoreError::Damaged("a marker is missing".into());
-        let mut query = c.prepare("SELECT * FROM placement ORDER BY lay, position")?;
+        let mut query = c.prepare("SELECT * FROM placement ORDER BY marker, position")?;
         let mut rows = query.query([])?;
         while let Some(row) = rows.next()? {
-            let marker = markers.get_mut(&row.get("lay")?).ok_or_else(lost)?;
+            let marker = markers.get_mut(&row.get("marker")?).ok_or_else(lost)?;
             let piece = PieceId(row.get("piece")?);
             let copy = row.get("copy")?;
             marker.marker.placements.push(Placement {
@@ -346,7 +362,7 @@ impl Store {
         let mut query = c.prepare("SELECT * FROM solver_run")?;
         let mut rows = query.query([])?;
         while let Some(row) = rows.next()? {
-            let marker = markers.get_mut(&row.get("lay")?).ok_or_else(lost)?;
+            let marker = markers.get_mut(&row.get("marker")?).ok_or_else(lost)?;
             let seed: String = row.get("seed")?;
             marker.run = Some(SolverRun {
                 seed: seed
@@ -458,8 +474,12 @@ fn write(t: &Transaction<'_>, project: &Project) -> Result<(), StoreError> {
         [json(&project.fabric)?],
     )?;
     t.execute(
-        "UPDATE source SET file_name = ?1, unit = ?2",
-        params![project.source.file_name, json(&project.source.unit)?],
+        "UPDATE source SET file_name = ?1, unit = ?2, layers = ?3",
+        params![
+            project.source.file_name,
+            json(&project.source.unit)?,
+            json(&project.source.layers)?
+        ],
     )?;
     for (id, entry) in project.pieces.iter().enumerate() {
         let pattern = &entry.piece.pattern;
@@ -495,26 +515,26 @@ fn write(t: &Transaction<'_>, project: &Project) -> Result<(), StoreError> {
     }
     if let Some(plans) = &project.plans {
         t.execute(
-            "INSERT INTO cut_plan VALUES (1, ?1, ?2)",
-            params![plans.chosen, json(&plans.planned)?],
+            "INSERT INTO cut_plan VALUES (1, ?1, ?2, ?3)",
+            params![plans.chosen, plans.outdated, json(&plans.planned)?],
         )?;
     }
-    for (lay, marker) in project.markers.iter().enumerate() {
-        write_marker(t, lay, marker)?;
+    for (id, marker) in project.markers.iter().enumerate() {
+        write_marker(t, id, marker)?;
     }
     Ok(())
 }
 
-fn write_marker(t: &Transaction<'_>, lay: usize, marker: &LayMarker) -> Result<(), StoreError> {
+fn write_marker(t: &Transaction<'_>, id: usize, marker: &LayMarker) -> Result<(), StoreError> {
     t.execute(
         "INSERT INTO marker VALUES (?1, ?2, ?3)",
-        params![lay, json(&marker.ratio)?, marker.marker.length.0],
+        params![id, json(&marker.ratio)?, marker.marker.length.0],
     )?;
     let mut insert =
         t.prepare_cached("INSERT INTO placement VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")?;
     for (position, p) in marker.marker.placements.iter().enumerate() {
         insert.execute(params![
-            lay,
+            id,
             position,
             p.piece.0,
             p.copy,
@@ -529,7 +549,7 @@ fn write_marker(t: &Transaction<'_>, lay: usize, marker: &LayMarker) -> Result<(
         t.execute(
             "INSERT INTO solver_run VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![
-                lay,
+                id,
                 // SQLite has no unsigned numbers.
                 run.seed.to_string(),
                 run.restarts,

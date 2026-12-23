@@ -14,7 +14,7 @@ pub use pattern::{
 };
 pub use plan::{Lay, Limits, OrderLine, Plan, Planned, Ratio};
 pub use project::{
-    Answer, CuttingRoom, LayMarker, LeftOut, Note, PlanSet, Project, ProjectPiece, Question,
-    SolverRun, Source,
+    Answer, CuttingRoom, LayMarker, LayerUse, LeftOut, Note, PlanSet, Project, ProjectPiece,
+    Question, SolverRun, Source, UnknownLayer,
 };
 pub use unit::Unit;

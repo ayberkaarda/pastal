@@ -15,8 +15,8 @@ mod text;
 pub use entity::EntityError;
 pub use import::{ImportOutcome, import_dxf};
 pub use report::{
-    DxfError, Encoding, FileInfo, ImportReport, RejectReason, Rejected, Unit, UnitChoice,
-    UnitProblem, UnitQuestion, UnitSource, Warning, WarningKind,
+    Answers, DxfError, Encoding, FileInfo, ImportReport, RejectReason, Rejected, Unit, UnitChoice,
+    UnitProblem, UnitQuestion, UnitSource, UnknownLines, Warning, WarningKind,
 };
 
 /// Largest accepted file in bytes.

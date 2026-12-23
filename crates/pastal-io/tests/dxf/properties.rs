@@ -2,7 +2,7 @@
 
 use pastal_geom::Outline;
 use pastal_geom::Point;
-use pastal_io::dxf::{Unit, import_dxf};
+use pastal_io::dxf::{Answers, Unit, import_dxf};
 use proptest::prelude::*;
 
 use crate::{
@@ -120,6 +120,6 @@ proptest! {
 
     #[test]
     fn damaged_files_never_panic(bytes in damaged(), unit in prop::option::of(unit())) {
-        let _ = import_dxf(&bytes, unit);
+        let _ = import_dxf(&bytes, &Answers { unit, ..Answers::default() });
     }
 }

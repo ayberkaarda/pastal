@@ -21,6 +21,30 @@ pub struct Source {
     pub file_name: String,
     /// The unit that the user chose, if the file left it open.
     pub unit: Option<Unit>,
+    /// Layers that the format does not define.
+    pub layers: Vec<UnknownLayer>,
+}
+
+/// A layer of the file whose meaning is not known.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnknownLayer {
+    /// Its name.
+    pub name: String,
+    /// The elements on it, in all pieces.
+    pub elements: usize,
+    /// What the user decided.
+    pub decision: Option<LayerUse>,
+}
+
+/// What is done with the lines on an unknown layer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LayerUse {
+    /// They are marks and are not cut.
+    Marks,
+    /// They are cut inside the piece.
+    Cutouts,
+    /// They are not used.
+    Ignore,
 }
 
 /// Something about a piece that only the user can decide.
@@ -126,6 +150,8 @@ pub struct PlanSet {
     pub planned: Planned,
     /// Position of the chosen plan.
     pub chosen: usize,
+    /// Whether the patterns, the cloth or the order changed since.
+    pub outdated: bool,
 }
 
 /// How a marker was found.
@@ -144,7 +170,7 @@ pub struct SolverRun {
     pub engine_version: String,
 }
 
-/// The marker of one lay.
+/// The marker for one ratio. Lays with the same ratio share it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LayMarker {
     /// Garments per size.
@@ -182,7 +208,7 @@ pub struct Project {
     pub room: CuttingRoom,
     /// The plans, once they were made.
     pub plans: Option<PlanSet>,
-    /// One marker per lay of the chosen plan.
+    /// One marker per ratio, for the lays of all plans.
     pub markers: Vec<LayMarker>,
 }
 
@@ -268,24 +294,29 @@ impl Project {
         }
     }
 
-    /// Whether the user still has to decide something about the patterns.
+    /// How many decisions about the patterns are missing.
     #[must_use]
-    pub fn has_open_questions(&self) -> bool {
-        self.pieces.iter().any(|p| p.included && !p.open.is_empty())
+    pub fn open_questions(&self) -> usize {
+        let layers = self.source.layers.iter();
+        let pieces = self.pieces.iter().filter(|p| p.included);
+        layers.filter(|l| l.decision.is_none()).count()
+            + pieces.map(|p| p.open.len()).sum::<usize>()
     }
 
-    /// The sizes in the order in which the file has them.
+    /// The sizes of the pieces that are cut, in the order of the file. If no
+    /// piece has a size, the only size has an empty name.
     #[must_use]
     pub fn sizes(&self) -> Vec<String> {
         let mut sizes: Vec<String> = Vec::new();
-        for size in self
-            .pieces
-            .iter()
-            .filter_map(|p| p.piece.pattern.size.as_ref())
-        {
-            if !sizes.contains(size) {
+        for entry in self.pieces.iter().filter(|p| p.included) {
+            if let Some(size) = &entry.piece.pattern.size
+                && !sizes.contains(size)
+            {
                 sizes.push(size.clone());
             }
+        }
+        if sizes.is_empty() && !self.pieces.is_empty() {
+            sizes.push(String::new());
         }
         sizes
     }

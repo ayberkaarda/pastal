@@ -15,9 +15,9 @@ use pastal_geom::{
     validator::{Flaw, Marker, PieceId, Placement, StripeRule, StripeTarget},
 };
 use pastal_model::{
-    Answer, Grain, InnerLine, Lay, LayMarker, LeftOut, LineKind, Nap, Note, OrderLine,
+    Answer, Grain, InnerLine, Lay, LayMarker, LayerUse, LeftOut, LineKind, Nap, Note, OrderLine,
     PatternPiece, PieceRules, Plan, PlanSet, Planned, Project, ProjectPiece, Quantity, Question,
-    SolverRun, StylePiece, Unit,
+    SolverRun, StylePiece, Unit, UnknownLayer,
 };
 use pastal_store::{Store, StoreError, VERSION};
 use proptest::prelude::*;
@@ -45,6 +45,11 @@ fn full(number: u32) -> Project {
     let mut project = Project::new("GM-214 klasik gömlek".into());
     project.source.file_name = "GM-214.dxf".into();
     project.source.unit = Some(Unit::Centimetre);
+    project.source.layers.push(UnknownLayer {
+        name: "90".into(),
+        elements: 10,
+        decision: Some(LayerUse::Marks),
+    });
     project.pieces.push(ProjectPiece {
         piece: StylePiece {
             pattern: PatternPiece {
@@ -122,6 +127,7 @@ fn full(number: u32) -> Project {
             nested: 1,
         },
         chosen: 0,
+        outdated: true,
     });
     let placement = |copy, x| Placement {
         piece: PieceId(0),

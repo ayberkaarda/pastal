@@ -1,5 +1,7 @@
 //! What the reader found, what it repaired and what it could not use.
 
+use std::collections::BTreeMap;
+
 use pastal_geom::{CleanError, Point, Um};
 use pastal_model::PatternPiece;
 pub use pastal_model::Unit;
@@ -37,6 +39,25 @@ pub enum UnitSource {
     File,
     /// The user answered a [`UnitQuestion`].
     User,
+}
+
+/// What the user decided about a file. It overrides what the file says.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Answers {
+    /// The unit of all lengths.
+    pub unit: Option<Unit>,
+    /// The meaning of lines on layers that the format does not define. Lines
+    /// on other unknown layers are not used.
+    pub layers: BTreeMap<String, UnknownLines>,
+}
+
+/// The meaning of lines on an unknown layer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnknownLines {
+    /// Marks inside the piece. They are not cut.
+    Marks,
+    /// Cut inside the piece.
+    Cutouts,
 }
 
 /// Why the unit has to be asked for.

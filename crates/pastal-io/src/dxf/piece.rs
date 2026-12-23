@@ -8,8 +8,8 @@ use pastal_model::{
 };
 
 use super::{
-    EntityError, MAX_OUTLINE_POINTS, MAX_PARTS, MAX_POINTS, RejectReason, Rejected, Warning,
-    WarningKind,
+    EntityError, MAX_OUTLINE_POINTS, MAX_PARTS, MAX_POINTS, RejectReason, Rejected, UnknownLines,
+    Warning, WarningKind,
     document::{RawBlock, RawEntity},
     entity::{Shape, shape},
 };
@@ -18,6 +18,8 @@ use super::{
 pub(super) const OUTLINE: u32 = 1;
 const MIRROR: u32 = 6;
 const GRAIN: u32 = 7;
+const MARKS: u32 = 8;
+const CUTOUTS: u32 = 11;
 
 /// Largest distance of a notch from the cut line, and of a mirror line from
 /// the corners that it connects.
@@ -30,15 +32,17 @@ const MAX_COPIES: u32 = 1_000;
 pub(super) struct Context<'a> {
     /// Millimetres per file unit.
     pub scale: f64,
+    layers: &'a BTreeMap<String, UnknownLines>,
     pub sample_size: Option<&'a str>,
     /// Points that the file may still use.
     pub points_left: usize,
 }
 
-impl Context<'_> {
-    pub fn new(scale: f64) -> Self {
+impl<'a> Context<'a> {
+    pub fn new(scale: f64, layers: &'a BTreeMap<String, UnknownLines>) -> Self {
         Self {
             scale,
+            layers,
             sample_size: None,
             points_left: MAX_POINTS,
         }
@@ -199,10 +203,14 @@ fn read_parts<'a>(
             // quality checks repeat what the other layers say.
             Some(2 | 3 | 5 | 84..=87) => continue,
             Some(layer @ (1 | 4 | 6..=11 | 13..=15 | 80..=83)) => layer,
-            _ => {
-                unknown.entry(entity.layer()).or_insert((0, entity.line)).0 += 1;
-                continue;
-            }
+            _ => match context.layers.get(entity.layer()) {
+                Some(UnknownLines::Marks) => MARKS,
+                Some(UnknownLines::Cutouts) => CUTOUTS,
+                None => {
+                    unknown.entry(entity.layer()).or_insert((0, entity.line)).0 += 1;
+                    continue;
+                }
+            },
         };
         let shape = match shape(entity, context.scale) {
             Ok(shape) => shape,
@@ -532,10 +540,10 @@ impl Marks {
         remarks: &mut Remarks<'_>,
     ) -> bool {
         let line_kind = match part.layer {
-            8 => Some(LineKind::Internal),
+            MARKS => Some(LineKind::Internal),
             9 => Some(LineKind::Stripe),
             10 => Some(LineKind::Plaid),
-            11 => Some(LineKind::Cutout),
+            CUTOUTS => Some(LineKind::Cutout),
             14 => Some(LineKind::Sew),
             _ => None,
         };
@@ -660,8 +668,8 @@ impl Marks {
             .iter()
             .filter(|line| {
                 let layer = match line.kind {
-                    LineKind::Internal => 8,
-                    LineKind::Cutout => 11,
+                    LineKind::Internal => MARKS,
+                    LineKind::Cutout => CUTOUTS,
                     LineKind::Sew => 14,
                     LineKind::Stripe | LineKind::Plaid => return false,
                 };
