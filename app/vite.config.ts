@@ -1,8 +1,8 @@
-import adapter from '@sveltejs/adapter-static';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
+import adapter from './adapter.ts';
 
 export default defineConfig({
   plugins: [
@@ -12,7 +12,7 @@ export default defineConfig({
       strategy: ['localStorage', 'baseLocale']
     }),
     tailwindcss(),
-    sveltekit({ adapter: adapter({ strict: true }) })
+    sveltekit({ adapter: adapter() })
   ],
   // The content security policy allows files of the app, not data: URLs.
   build: { assetsInlineLimit: 0 },
