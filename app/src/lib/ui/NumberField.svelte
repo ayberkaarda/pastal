@@ -77,7 +77,7 @@
         }
       }}
     />
-    {#if unit}<span class="text-note font-medium" aria-hidden="true">{unit}</span>{/if}
+    {#if unit}<span class={['text-note font-medium', inline && 'ml-1.5']} aria-hidden="true">{unit}</span>{/if}
   </span>
   {#if problem !== null}
     <p id="{id}-note" class="flex items-start gap-2 text-small font-bold text-violation" role="alert">
