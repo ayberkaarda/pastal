@@ -8,6 +8,8 @@ export interface TestHook {
   readonly calls: Record<string, number>;
   /** The most calls of one command that were on their way at once. */
   readonly parallel: Record<string, number>;
+  /** What the content security policy has blocked. */
+  readonly blocked: string[];
   /** Hands an event to the page as if the app had sent it. */
   readonly emit: (name: string, payload: unknown) => void;
 }
@@ -35,6 +37,10 @@ export function installTransport(address: string): void {
   const calls: TestHook['calls'] = {};
   const parallel: TestHook['parallel'] = {};
   const running: Record<string, number> = {};
+  const blocked: string[] = [];
+  document.addEventListener('securitypolicyviolation', (event) => {
+    blocked.push(`${event.violatedDirective}: ${event.blockedURI} ${event.sample}`);
+  });
   let next = 1;
   let polling = false;
 
@@ -59,7 +65,7 @@ export function installTransport(address: string): void {
   async function send(command: string, args: unknown): Promise<unknown> {
     const failure = failures[command];
     if (failure) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Tauri rejects with plain data.
+      // Tauri rejects with plain data, too.
       throw failure;
     }
     calls[command] = (calls[command] ?? 0) + 1;
@@ -90,7 +96,7 @@ export function installTransport(address: string): void {
   }
 
   Object.assign(window, {
-    pastalTest: { failures, calls, parallel, emit } satisfies TestHook,
+    pastalTest: { failures, calls, parallel, blocked, emit } satisfies TestHook,
     __TAURI_INTERNALS__: {
       transformCallback: (callback: (payload: unknown) => void) => {
         const id = next++;

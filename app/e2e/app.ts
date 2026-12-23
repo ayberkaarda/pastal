@@ -12,7 +12,7 @@ export type Step = 'Kalıplar' | 'Kumaş' | 'Kesim planı' | 'Pastal';
 export class App {
   constructor(
     readonly page: Page,
-    private readonly workspace: string
+    readonly workspace: string
   ) {}
 
   private get address(): string {
@@ -85,6 +85,7 @@ export class App {
     await expect(this.heading).toHaveText('40 parça hazır');
     await this.tab('Kesim planı').click();
     await this.page.getByLabel('1. rengin adı').fill(colour);
+    await this.page.getByLabel('1. rengin adı').press('Tab');
     for (const [size, count] of Object.entries(quantities)) {
       const cell = this.page.getByLabel(`${colour}, ${size} beden, istenen adet`);
       await cell.fill(String(count));
@@ -110,10 +111,19 @@ export class App {
 }
 
 export const test = base.extend<{ app: App }>({
-  app: async ({ page }, use, info) => {
+  app: async ({ page, baseURL }, use, info) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('request', (request) => {
+      const { protocol, origin } = new URL(request.url());
+      if (protocol !== 'blob:' && origin !== baseURL) problems.push(`request to ${request.url()}`);
+    });
     const app = new App(page, `${info.testId}-${info.retry}-${info.repeatEachIndex}`);
     await app.install();
     await use(app);
+    // Holds for every test: no errors, nothing from elsewhere, nothing blocked.
+    problems.push(...(await page.evaluate(() => window.pastalTest.blocked)));
+    expect(problems).toEqual([]);
   }
 });
 

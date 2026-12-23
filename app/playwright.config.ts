@@ -13,7 +13,7 @@ export default defineConfig({
   workers: process.env['CI'] ? 2 : 3,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  use: { baseURL: page, viewport: { width: 1440, height: 900 } },
+  use: { baseURL: page, viewport: { width: 1440, height: 900 }, actionTimeout: 15_000 },
   projects: [
     {
       name: 'chromium',
