@@ -20,3 +20,4 @@ Companions that were added:
 | @eslint/js | 10.0.1 | eslint |
 | @types/node | 26.6.12 | configuration files in TypeScript |
 | @inlang/plugin-message-format | 4.5.0 | @inlang/paraglide-js; the version it uses by default |
+| @fontsource/sofia-sans, @fontsource/sofia-sans-condensed | 5.3.1 | the approved design; OFL-1.1 |
