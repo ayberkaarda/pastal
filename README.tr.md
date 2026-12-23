@@ -20,3 +20,7 @@ just setup    # arayüz paketlerini kurar
 just check    # CI'ın denetlediği her şey
 just smoke    # uygulamayı derler, açılışını gizli pencereyle dener
 ```
+
+## Lisans
+
+Apache-2.0, bkz. [LICENSE](LICENSE). Uygulamadaki yazı tipleri SIL Open Font License 1.1 ile lisanslıdır.

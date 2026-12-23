@@ -31,3 +31,7 @@ just smoke    # build the app and check its start-up with a hidden window
 | `crates/pastal-cli` | Headless runs and benchmarks |
 | `app` | Desktop shell and interface |
 | `docs/adr` | Why it is built this way |
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE). The bundled fonts are under the SIL Open Font License 1.1.
