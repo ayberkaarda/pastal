@@ -3,10 +3,11 @@
   import { parseNumber } from '#lib/i18n/numbers.js';
   import { judgeScale, SQUARE, TOLERANCE } from '#lib/model/scale.js';
   import { m } from '#lib/paraglide/messages.js';
+  import { output } from '#lib/state/output.svelte.js';
   import StatusIcon from '#lib/ui/StatusIcon.svelte';
 
   const id = $props.id();
-  let typed = $state('');
+  const typed = $derived(output.measured);
 
   const measured = $derived(parseNumber(typed));
   const result = $derived(measured === null ? null : judgeScale(measured));
@@ -59,7 +60,7 @@
             autocomplete="off"
             aria-invalid={wrong}
             aria-describedby="{id}-verdict"
-            bind:value={typed}
+            bind:value={output.measured}
           />
           <span class="text-note font-medium" aria-hidden="true">mm</span>
         </span>

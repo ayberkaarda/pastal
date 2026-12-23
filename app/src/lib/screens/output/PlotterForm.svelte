@@ -19,7 +19,10 @@
   /** Settings are remembered once a file could be made with them. */
   async function change(part: Partial<PlotterSettings>): Promise<CommandFailure | null> {
     const next = { ...output.plotter, ...part };
-    const failure = await output.prepare(requestFor(order, marker, 'plotter', next));
+    const failure = await output.prepare(
+      requestFor(order, marker, 'plotter', next),
+      requestFor(order, marker, 'plotter', output.plotter)
+    );
     if (failure === null) output.remember(next);
     return failure;
   }

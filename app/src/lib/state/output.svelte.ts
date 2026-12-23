@@ -29,6 +29,13 @@ export function countKey(marker: number, format: FormatName): string {
   return `${marker} ${format}`;
 }
 
+/** Why a prepared file cannot be saved any more. */
+const OUTDATED: ReadonlySet<string> = new Set([
+  'changed_meanwhile',
+  'marker_not_valid',
+  'plan_outdated'
+]);
+
 const STORE = 'pastal.plotter';
 
 function remembered(): string | null {
@@ -51,6 +58,8 @@ class Output {
   counts: Readonly<Record<string, number>> = $state.raw({});
   /** The marker that was chosen, by its number in the order. */
   marker: number | null = $state(null);
+  /** What was measured on paper. It is about the printer, not about a file. */
+  measured = $state('');
   plotter: PlotterSettings = $state.raw(readPlotter(remembered()));
   ready: Prepared | null = $state.raw(null);
   preparing = $state(false);
@@ -90,8 +99,15 @@ class Output {
     }
   }
 
-  /** Makes a file, unless it is there already. Only the last wish is fulfilled. */
-  async prepare(request: OutputRequest): Promise<CommandFailure | null> {
+  /**
+   * Makes a file, unless it is there already. Only the last wish is fulfilled.
+   * If a value is out of range, `otherwise` is made: the field shows what is
+   * wrong, and there is still a file to save.
+   */
+  async prepare(
+    request: OutputRequest,
+    otherwise: OutputRequest | null = null
+  ): Promise<CommandFailure | null> {
     const wanted = JSON.stringify(request);
     if (wanted === this.wanted) return this.queue;
     const before = this.ready;
@@ -110,14 +126,12 @@ class Output {
       } catch (reason) {
         const failure = toFailure(reason);
         if (this.wanted !== wanted) return failure;
-        if (failure.code === 'input_range' && before) {
-          // The last file is still there, and the field shows what is wrong.
+        this.wanted = '';
+        if (failure.code !== 'input_range' || !otherwise) this.failure = failure;
+        else if (before) {
           this.ready = before;
           this.wanted = JSON.stringify(before.request);
-        } else {
-          this.wanted = '';
-          this.failure = failure;
-        }
+        } else void this.prepare(otherwise);
         return failure;
       }
     });
@@ -153,7 +167,7 @@ class Output {
     if (!ready || this.saving) return;
     this.renewed = false;
     const failure = await this.save(() => commands.exportMarker(name));
-    if (failure?.code !== 'changed_meanwhile') {
+    if (failure === null || !OUTDATED.has(failure.code)) {
       if (this.saved !== null) await workspace.refresh();
       return;
     }
