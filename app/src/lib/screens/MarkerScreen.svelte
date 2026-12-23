@@ -96,7 +96,7 @@
         wanted = number;
         jobs.editing = null;
       }}
-      fixedMarker={jobs.search !== null}
+      searching={jobs.search !== null}
       zoom={(factor) => canvas?.zoom(factor)}
       fit={() => canvas?.fit()}
     />
