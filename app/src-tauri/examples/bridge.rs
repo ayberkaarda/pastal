@@ -34,6 +34,13 @@ use tauri::{
 
 const ADDRESS: &str = "127.0.0.1:4174";
 const PAGE: &str = "http://localhost:4173";
+/// Where the pages of the application come from. Commands from elsewhere are
+/// refused.
+const LOCAL: &str = if cfg!(windows) {
+    "http://tauri.localhost"
+} else {
+    "tauri://localhost"
+};
 const MAX_BODY: usize = 1 << 20;
 
 type Events = Arc<(Mutex<Vec<Value>>, Condvar)>;
@@ -91,9 +98,7 @@ impl Workspace {
             cmd: command.to_owned(),
             callback: CallbackFn(0),
             error: CallbackFn(1),
-            url: "http://tauri.localhost"
-                .parse()
-                .expect("the address is valid"),
+            url: LOCAL.parse().expect("the address is valid"),
             body: InvokeBody::Json(arguments),
             headers: Default::default(),
             invoke_key: INVOKE_KEY.to_owned(),
