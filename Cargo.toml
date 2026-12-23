@@ -60,5 +60,11 @@ codegen-units = 1
 [profile.dev.package.jagua-rs]
 opt-level = 3
 
+[profile.dev.package.microlp]
+opt-level = 3
+
+[profile.dev.package.pastal-planner]
+opt-level = 2
+
 [profile.dev.package.pastal-solver]
 opt-level = 2
