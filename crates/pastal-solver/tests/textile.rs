@@ -107,7 +107,10 @@ fn directions(spec: &MarkerSpec, marker: &ValidMarker) -> BTreeMap<u32, BTreeSet
     let mut found: BTreeMap<u32, BTreeSet<i32>> = BTreeMap::new();
     for p in &marker.marker().placements {
         let copies = &spec.pieces()[&p.piece].copies;
-        let copy = copies.iter().find(|c| c.copy == p.copy).expect("known copy");
+        let copy = copies
+            .iter()
+            .find(|c| c.copy == p.copy)
+            .expect("known copy");
         found.entry(copy.garment).or_default().insert(quarter(p));
     }
     found
@@ -137,7 +140,11 @@ fn nap_costs_fabric_and_one_direction_per_garment_costs_less() -> TestResult {
 
 #[test]
 fn garments_differ_in_direction_but_their_pieces_do_not() -> TestResult {
-    let pieces = [piece(front(), 1, 1), piece(wedge(400), 1, 1), piece(collar(), 2, 0)];
+    let pieces = [
+        piece(front(), 1, 1),
+        piece(wedge(400), 1, 1),
+        piece(collar(), 2, 0),
+    ];
     let mut cloth = fabric(900);
     cloth.nap = Nap::PerGarment;
     let spec = spec(&pieces, 4, &cloth, Spreading::FaceUp)?;
@@ -175,7 +182,10 @@ fn face_to_face_needs_half_as_many_placed_pieces_for_two_plies() -> TestResult {
     // A tube always lies face to face.
     let mut tube = fabric(900);
     tube.form = FabricForm::Tubular;
-    assert_eq!(spec(&pieces, 2, &tube, Spreading::FaceUp)?.pieces(), face.pieces());
+    assert_eq!(
+        spec(&pieces, 2, &tube, Spreading::FaceUp)?.pieces(),
+        face.pieces()
+    );
     Ok(())
 }
 
@@ -184,7 +194,12 @@ fn face_to_face_refuses_pieces_that_do_not_come_in_pairs() {
     let single = [piece(wedge(400), 1, 0)];
     let result = spec(&single, 2, &fabric(900), Spreading::FaceToFace);
     assert_eq!(result, Err(OrderError::Unpaired { piece: 0 }));
-    let odd = spec(&[piece(collar(), 1, 0)], 3, &fabric(900), Spreading::FaceToFace);
+    let odd = spec(
+        &[piece(collar(), 1, 0)],
+        3,
+        &fabric(900),
+        Spreading::FaceToFace,
+    );
     let expected = OrderError::OddCount {
         piece: 0,
         size: "M".into(),
@@ -267,7 +282,10 @@ fn shrinkage_follows_the_grain_of_the_piece() -> TestResult {
     let spec = spec(&[across], 1, &cloth, Spreading::FaceUp)?;
     // 950 / 0.95 = 1,000 along the grain and 98 / 0.98 = 100 across it.
     let bounds = spec.pieces()[&PieceId(0)].outline.bounds();
-    assert_eq!((bounds.length(), bounds.width()), (Um::from_mm(1_000), Um::from_mm(100)));
+    assert_eq!(
+        (bounds.length(), bounds.width()),
+        (Um::from_mm(1_000), Um::from_mm(100))
+    );
     // The turned piece still has these measures, so it exactly fills the width.
     let marker = run(&spec, 300, 1)?;
     assert!((marker.marker().length - Um::from_mm(100)).abs() <= Um(100));
@@ -288,11 +306,19 @@ fn only_pieces_that_accept_the_quality_lie_on_a_flaw() -> TestResult {
     let square = polygon(&[(0, 0), (500, 0), (500, 500), (0, 500)]);
     let mut hidden = piece(square, 1, 0);
     hidden.rules.min_quality = 3;
-    let through = run(&spec(&[hidden.clone()], 1, &cloth, Spreading::FaceUp)?, 100, 1)?;
+    let through = run(
+        &spec(&[hidden.clone()], 1, &cloth, Spreading::FaceUp)?,
+        100,
+        1,
+    )?;
     assert!(through.marker().length <= Um::from_mm(501));
     hidden.rules.min_quality = 4;
     let behind = run(&spec(&[hidden], 1, &cloth, Spreading::FaceUp)?, 100, 1)?;
-    assert!(behind.marker().length >= Um::from_mm(759), "{}", behind.marker().length);
+    assert!(
+        behind.marker().length >= Um::from_mm(759),
+        "{}",
+        behind.marker().length
+    );
     Ok(())
 }
 
@@ -301,11 +327,7 @@ fn only_pieces_that_accept_the_quality_lie_on_a_flaw() -> TestResult {
 
 fn any_piece() -> impl Strategy<Value = StylePiece> {
     (
-        prop_oneof![
-            (200i32..600).prop_map(wedge),
-            Just(front()),
-            Just(collar()),
-        ],
+        prop_oneof![(200i32..600).prop_map(wedge), Just(front()), Just(collar()),],
         0u32..3,
         0u32..3,
         0u8..5,
