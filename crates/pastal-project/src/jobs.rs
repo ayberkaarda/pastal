@@ -285,6 +285,7 @@ impl Markers for Nesting<'_> {
                 marker,
                 locked,
                 run: Some(run),
+                exported: false,
             },
         );
         (self.progress)(self.found.len());

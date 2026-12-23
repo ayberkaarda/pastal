@@ -55,7 +55,8 @@ CREATE TABLE cut_plan (
 CREATE TABLE marker (
     id INTEGER PRIMARY KEY,
     ratio TEXT NOT NULL,
-    length INTEGER NOT NULL
+    length INTEGER NOT NULL,
+    exported INTEGER NOT NULL
 ) STRICT;
 CREATE TABLE placement (
     marker INTEGER NOT NULL REFERENCES marker (id),

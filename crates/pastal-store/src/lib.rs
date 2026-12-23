@@ -137,6 +137,8 @@ impl Store {
         }
         connection.pragma_update(None, "foreign_keys", true)?;
         connection.pragma_update(None, "synchronous", "FULL")?;
+        // A damaged or foreign file must not run functions from its schema.
+        connection.pragma_update(None, "trusted_schema", false)?;
         for (index, step) in schema::MIGRATIONS.iter().enumerate().skip(found) {
             let transaction = connection.transaction()?;
             transaction.execute_batch(step)?;
@@ -325,7 +327,7 @@ impl Store {
     fn read_markers(&self, project: &mut Project) -> Result<(), StoreError> {
         let c = &self.connection;
         let mut markers: BTreeMap<usize, LayMarker> = BTreeMap::new();
-        let mut query = c.prepare("SELECT id, ratio, length FROM marker")?;
+        let mut query = c.prepare("SELECT id, ratio, length, exported FROM marker")?;
         let mut rows = query.query([])?;
         while let Some(row) = rows.next()? {
             let marker = LayMarker {
@@ -336,6 +338,7 @@ impl Store {
                 },
                 locked: BTreeSet::new(),
                 run: None,
+                exported: row.get(3)?,
             };
             markers.insert(row.get(0)?, marker);
         }
@@ -527,8 +530,13 @@ fn write(t: &Transaction<'_>, project: &Project) -> Result<(), StoreError> {
 
 fn write_marker(t: &Transaction<'_>, id: usize, marker: &LayMarker) -> Result<(), StoreError> {
     t.execute(
-        "INSERT INTO marker VALUES (?1, ?2, ?3)",
-        params![id, json(&marker.ratio)?, marker.marker.length.0],
+        "INSERT INTO marker VALUES (?1, ?2, ?3, ?4)",
+        params![
+            id,
+            json(&marker.ratio)?,
+            marker.marker.length.0,
+            marker.exported
+        ],
     )?;
     let mut insert =
         t.prepare_cached("INSERT INTO placement VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")?;

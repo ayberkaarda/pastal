@@ -181,6 +181,8 @@ pub struct LayMarker {
     pub locked: BTreeSet<(PieceId, u32)>,
     /// The search that found it.
     pub run: Option<SolverRun>,
+    /// Whether a file for a printer or plotter was made from this layout.
+    pub exported: bool,
 }
 
 /// One order with its patterns, cloth, plan and markers.
