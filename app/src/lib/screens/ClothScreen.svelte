@@ -41,26 +41,33 @@
   );
   const striped = $derived(pattern === 'lengthwise' || pattern === 'crosswise');
 
-  function set(part: Partial<Cloth>): Promise<CommandFailure | null> {
-    return workspace.change(() => commands.setCloth({ ...(workspace.order?.cloth ?? cloth), ...part }));
+  type Change = (cloth: Cloth) => Partial<Cloth>;
+
+  /** The change is worked out when its turn comes, so that quick edits do not undo each other. */
+  function set(change: Change): Promise<CommandFailure | null> {
+    return workspace.change(() => {
+      const now = workspace.order?.cloth ?? cloth;
+      return commands.setCloth({ ...now, ...change(now) });
+    });
   }
 
-  async function tell(part: Partial<Cloth>): Promise<void> {
-    workspace.failure = await set(part);
+  async function tell(change: Change): Promise<void> {
+    workspace.failure = await set(change);
   }
 
   function choosePattern(next: Pattern): void {
     if (cloth.repeat_x !== null) lastRepeat.x = cloth.repeat_x;
     if (cloth.repeat_y !== null) lastRepeat.y = cloth.repeat_y;
-    void tell({
-      repeat_x: next === 'crosswise' || next === 'checks' ? lastRepeat.x : null,
-      repeat_y: next === 'lengthwise' || next === 'checks' ? lastRepeat.y : null
-    });
+    const { x, y } = lastRepeat;
+    void tell(() => ({
+      repeat_x: next === 'crosswise' || next === 'checks' ? x : null,
+      repeat_y: next === 'lengthwise' || next === 'checks' ? y : null
+    }));
   }
 
   /** The limits of the margin, seen from the width that is left between both. */
   async function setUsable(width: number): Promise<CommandFailure | null> {
-    const failure = await set({ selvedge: (cloth.width - width) / 2 });
+    const failure = await set((now) => ({ selvedge: (now.width - width) / 2 }));
     if (failure?.details['field'] !== 'selvedge') return failure;
     const least = cloth.width - 2 * Number(failure.details['max']);
     const details = { field: 'width', min: String(least), max: String(cloth.width) };
@@ -76,7 +83,7 @@
     };
     // Without a pointer, the place has to be typed.
     openedFlaw = open ? cloth.flaws.length : null;
-    void tell({ flaws: [...cloth.flaws, flaw] });
+    void tell(({ flaws }) => ({ flaws: [...flaws, flaw] }));
   }
 </script>
 
@@ -102,7 +109,7 @@
         label={tubular ? m.width_tube() : m.width_full()}
         value={cloth.width / 10}
         unit="cm"
-        commit={(value) => set({ width: value * 10 })}
+        commit={(value) => set(() => ({ width: value * 10 }))}
       />
       <NumberField label={m.width_usable()} value={usable / 10} unit="cm" commit={(value) => setUsable(value * 10)} />
       <p class="text-small">{m.width_note({ margin: cm(cloth.selvedge) })}</p>
@@ -111,7 +118,7 @@
       <legend class="panel-title">{m.nap_title()}</legend>
       {#each [['none', m.nap_none()], ['one_way', m.nap_one_way()], ['per_garment', m.nap_per_garment()]] as const as [nap, label] (nap)}
         <label class="option">
-          <input type="radio" name="nap" checked={cloth.nap === nap} onchange={() => void tell({ nap })} />{label}
+          <input type="radio" name="nap" checked={cloth.nap === nap} onchange={() => void tell(() => ({ nap }))} />{label}
         </label>
       {/each}
     </fieldset>
@@ -143,18 +150,18 @@
       {:else}
         <div class="flex gap-2">
           {#if cloth.repeat_x !== null}
-            <NumberField label={m.repeat_x()} value={cloth.repeat_x / 10} unit="cm" commit={(value) => set({ repeat_x: value * 10 })} />
+            <NumberField label={m.repeat_x()} value={cloth.repeat_x / 10} unit="cm" commit={(value) => set(() => ({ repeat_x: value * 10 }))} />
           {/if}
           {#if cloth.repeat_y !== null}
-            <NumberField label={m.repeat_y()} value={cloth.repeat_y / 10} unit="cm" commit={(value) => set({ repeat_y: value * 10 })} />
+            <NumberField label={m.repeat_y()} value={cloth.repeat_y / 10} unit="cm" commit={(value) => set(() => ({ repeat_y: value * 10 }))} />
           {/if}
         </div>
       {/if}
     </fieldset>
     <fieldset class="panel">
       <legend class="panel-title">{m.shrinkage_title()}</legend>
-      <NumberField label={m.shrinkage_length()} value={cloth.shrinkage_length} unit="%" digits={2} commit={(shrinkage_length) => set({ shrinkage_length })} />
-      <NumberField label={m.shrinkage_width()} value={cloth.shrinkage_width} unit="%" digits={2} commit={(shrinkage_width) => set({ shrinkage_width })} />
+      <NumberField label={m.shrinkage_length()} value={cloth.shrinkage_length} unit="%" digits={2} commit={(shrinkage_length) => set(() => ({ shrinkage_length }))} />
+      <NumberField label={m.shrinkage_width()} value={cloth.shrinkage_width} unit="%" digits={2} commit={(shrinkage_width) => set(() => ({ shrinkage_width }))} />
     </fieldset>
     <fieldset class="panel">
       <legend class="panel-title">{m.spreading_title()}</legend>
@@ -165,7 +172,7 @@
             name="spreading"
             disabled={tubular}
             checked={(tubular ? 'face_to_face' : cloth.spreading) === spreading}
-            onchange={() => void tell({ spreading })}
+            onchange={() => void tell(() => ({ spreading }))}
           />{label}
         </label>
       {/each}
@@ -179,14 +186,14 @@
       <div class="mt-1 flex flex-wrap gap-x-4 border-t border-rule pt-1" role="radiogroup" aria-label={m.form_title()}>
         {#each [['open_width', m.form_open()], ['tubular', m.form_tubular()]] as const as [form, label] (form)}
           <label class="option">
-            <input type="radio" name="form" checked={cloth.form === form} onchange={() => void tell({ form })} />{label}
+            <input type="radio" name="form" checked={cloth.form === form} onchange={() => void tell(() => ({ form }))} />{label}
           </label>
         {/each}
       </div>
     </fieldset>
     <div class="flex min-w-0 flex-col bg-table">
       <div class="px-5 pt-3 pb-3.5">
-      <NumberField label={m.gap_field()} value={cloth.min_gap} unit="mm" digits={2} commit={(min_gap) => set({ min_gap })} />
+      <NumberField label={m.gap_field()} value={cloth.min_gap} unit="mm" digits={2} commit={(min_gap) => set(() => ({ min_gap }))} />
       </div>
       <div class={['flex-1 border-t border-rule px-5 pt-2.5 pb-3.5', cloth.flaws.length > 0 && 'bg-marker-pale']}>
         <FlawList
@@ -198,7 +205,7 @@
           add={() => {
             addFlaw(1000, usable / 2, true);
           }}
-          save={(flaws) => set({ flaws })}
+          save={(change) => set(({ flaws }) => ({ flaws: change(flaws) }))}
         />
       </div>
     </div>

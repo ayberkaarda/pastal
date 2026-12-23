@@ -12,7 +12,7 @@
     opened: number | null;
     open: (index: number | null) => void;
     add: () => void;
-    save: (flaws: FlawArea[]) => Promise<CommandFailure | null>;
+    save: (change: (flaws: readonly FlawArea[]) => FlawArea[]) => Promise<CommandFailure | null>;
   }
 
   let { flaws, opened, open, add, save }: Props = $props();
@@ -27,12 +27,12 @@
   ] as const);
 
   function change(index: number, part: Partial<FlawArea>): Promise<CommandFailure | null> {
-    return save(flaws.map((flaw, i) => (i === index ? { ...flaw, ...part } : flaw)));
+    return save((now) => now.map((flaw, i) => (i === index ? { ...flaw, ...part } : flaw)));
   }
 
   async function remove(index: number): Promise<void> {
     open(null);
-    await save(flaws.filter((_, i) => i !== index));
+    await save((now) => now.filter((_, i) => i !== index));
     heading.focus();
   }
 </script>
@@ -54,7 +54,6 @@
               type="button"
               class="link min-h-[36px] flex-1 text-left text-note leading-5"
               aria-expanded={opened === i}
-              aria-label={m.flaw_edit({ number: i + 1 })}
               onclick={() => {
                 open(opened === i ? null : i);
               }}
@@ -63,7 +62,7 @@
                 at: short(flaw.x / 10, 0),
                 length: short(flaw.length / 10, 1),
                 width: short(flaw.width / 10, 1)
-              })}
+              })}<span class="sr-only">, {m.flaw_edit({ number: i + 1 })}</span>
             </button>
             <button
               type="button"
