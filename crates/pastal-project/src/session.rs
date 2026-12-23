@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use pastal_geom::{
     Outline, Point, Um,
-    validator::{Flaw, MarkerSpec, PieceId, Rules, ValidMarker, smallest_gap, validate},
+    validator::{Flaw, MarkerSpec, Rules, ValidMarker, smallest_gap, validate},
 };
 use pastal_model::{
     Answer, CuttingRoom, Fabric, LayMarker, LayerUse, OrderLine, Plan, PlanSet, Project,
@@ -20,10 +20,10 @@ use crate::{
     jobs::efficiency,
     view::{
         CheckView, CheckpointView, Cloth, ColourPlies, FlawArea, LayView, LayerView, LeftOutView,
-        MarkerPiece, MarkerShapes, MarkerView, NoteView, OrderCard, OrderView, PieceView,
-        PlacementView, PlanView, PlansView, Quantities, QuestionKind, QuestionView, Room,
-        RulesView, RunView, SizeCount, Stage, UnitQuestionView, ViolationView, from_mm, length,
-        number, percent, point,
+        MarkerPiece, MarkerShapes, MarkerView, NoteView, OrderCard, OrderView, PieceView, PlanView,
+        PlansView, Quantities, QuestionKind, QuestionView, Room, RulesView, RunView, ShapeView,
+        SizeCount, Stage, UnitQuestionView, ViolationView, from_mm, length, number, percent,
+        placements, point,
     },
 };
 
@@ -53,6 +53,8 @@ pub struct Session {
     /// The patterns or the cloth changed, so all markers have to be judged
     /// again.
     judge_again: bool,
+    /// Counts the changes of the pieces.
+    drawings: u32,
 }
 
 impl Session {
@@ -66,6 +68,7 @@ impl Session {
             saved: 0,
             editors: BTreeMap::new(),
             judge_again: false,
+            drawings: 0,
         }
     }
 
@@ -142,6 +145,7 @@ impl Session {
         self.keep()?;
         self.project = earlier;
         self.editors.clear();
+        self.drawings += 1;
         self.revision += 1;
         Ok(())
     }
@@ -164,6 +168,7 @@ impl Session {
     fn patterns_changed(&mut self) {
         self.revision += 1;
         self.judge_again = true;
+        self.drawings += 1;
         if let Some(plans) = &mut self.project.plans {
             plans.outdated = true;
         }
@@ -386,7 +391,7 @@ impl Session {
         let room = CuttingRoom {
             max_plies: whole("max_plies", room.max_plies, 1, 1_000)?,
             max_length: length("max_length", room.max_length, 500.0, 50_000.0)?,
-            max_garments: whole("max_garments", room.max_garments, 1, 12)?,
+            max_garments: whole("max_garments", room.max_garments, 1, 30)?,
             under: percent("under", room.under, 50.0)?,
             over: percent("over", room.over, 100.0)?,
             end_loss: length("end_loss", room.end_loss, 0.0, 1_000.0)?,
@@ -666,6 +671,7 @@ impl Session {
             unit: project.source.unit.map(Into::into),
             stage,
             open_questions: number(project.open_questions()),
+            drawings: self.drawings,
             pieces: project.pieces.iter().map(piece_view).collect(),
             layers: project
                 .source
@@ -700,6 +706,13 @@ impl Session {
             room: room_view(&project.room),
             plans,
         })
+    }
+
+    /// The drawings of all pieces as in the file, with the grain along x.
+    #[must_use]
+    pub fn drawings(&self) -> Vec<ShapeView> {
+        let pieces = self.project.pieces.iter();
+        pieces.map(|p| (&p.piece.pattern).into()).collect()
     }
 
     /// The plans with the current lengths of their markers.
@@ -779,31 +792,13 @@ impl Session {
         let (can_undo, can_redo) = (editor.can_undo(), editor.can_redo());
         let spec = &self.editors[&index].spec;
         let entry = &self.project.markers[index];
-        let garment = |piece: PieceId, copy: u32| {
-            let copies = &spec.pieces().get(&piece)?.copies;
-            Some(copies.iter().find(|c| c.copy == copy)?.garment)
-        };
         Ok(MarkerView {
             marker,
             ratio: size_counts(&self.project, &entry.ratio),
             length: entry.marker.length.to_mm(),
             width: spec.fabric().usable_width.to_mm(),
             efficiency: efficiency(spec, &entry.marker) * 100.0,
-            placements: entry
-                .marker
-                .placements
-                .iter()
-                .map(|p| PlacementView {
-                    piece: p.piece.0,
-                    copy: p.copy,
-                    garment: garment(p.piece, p.copy),
-                    mirrored: p.pose.mirrored,
-                    degrees: f64::from(p.pose.rotation.millidegrees()) / 1_000.0,
-                    x: p.pose.position.x.to_mm(),
-                    y: p.pose.position.y.to_mm(),
-                    locked: entry.locked.contains(&(p.piece, p.copy)),
-                })
-                .collect(),
+            placements: placements(spec, &entry.marker, &entry.locked),
             violations,
             can_undo,
             can_redo,
@@ -1086,7 +1081,6 @@ fn piece_view(entry: &ProjectPiece) -> PieceView {
         as_drawn: pattern.quantity.as_drawn,
         mirrored: pattern.quantity.mirrored,
         included: entry.included,
-        shape: pattern.into(),
         length: bounds.length().to_mm(),
         width: bounds.width().to_mm(),
         rules: RulesView {

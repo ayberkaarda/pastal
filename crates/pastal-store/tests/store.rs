@@ -208,8 +208,7 @@ fn a_file_of_a_newer_program_is_not_touched() -> TestResult {
     Connection::open(&path)?.pragma_update(None, "user_version", 99)?;
     let before = fs::read(&path)?;
     let result = Store::open(&path);
-    assert!(matches!(result, Err(StoreError::Newer { found: 99 })));
-    assert!(VERSION < 99);
+    assert!(matches!(result, Err(StoreError::Newer { found }) if found > VERSION));
     assert_eq!(fs::read(&path)?, before);
     Ok(())
 }

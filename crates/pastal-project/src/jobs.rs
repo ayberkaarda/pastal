@@ -18,7 +18,10 @@ use pastal_planner::{Markers, plan};
 use pastal_solver::{Budget, ENGINE_VERSION, Options, SolveError, Start, solve_from};
 use thiserror::Error;
 
-use crate::ProjectError;
+use crate::{
+    ProjectError,
+    view::{SearchPreview, number, placements},
+};
 
 /// Share of the cloth that a good marker uses. Only for first estimates.
 const EXPECTED_EFFICIENCY: f64 = 0.82;
@@ -79,10 +82,15 @@ impl SearchJob {
         })
     }
 
-    /// The efficiency of a marker of this search, from 0 to 1.
+    /// What the screen shows of a marker while the search runs.
     #[must_use]
-    pub fn efficiency(&self, marker: &Marker) -> f64 {
-        efficiency(&self.spec, marker)
+    pub fn preview(&self, marker: &Marker) -> SearchPreview {
+        SearchPreview {
+            marker: number(self.index),
+            length: marker.length.to_mm(),
+            efficiency: efficiency(&self.spec, marker) * 100.0,
+            placements: placements(&self.spec, marker, &self.start.locked),
+        }
     }
 }
 

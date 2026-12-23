@@ -1,11 +1,11 @@
 //! What the screens show. Lengths are in millimetres, angles in degrees,
 //! shares in per cent, and points are `[x, y]`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use pastal_geom::{
     Outline, Point, Um,
-    validator::{Edge, Violation},
+    validator::{Edge, Marker, MarkerSpec, PieceId, Placement, Violation},
 };
 use pastal_io::dxf::{UnitProblem, UnitQuestion};
 use pastal_model::{
@@ -276,6 +276,9 @@ pub struct OrderView {
     pub stage: Stage,
     /// Missing decisions.
     pub open_questions: u32,
+    /// Counts the changes of the pieces. The drawings have to be fetched again
+    /// when it changes.
+    pub drawings: u32,
     /// The pieces in all sizes. Their position is their number.
     pub pieces: Vec<PieceView>,
     /// Layers that the format does not define.
@@ -313,8 +316,6 @@ pub struct PieceView {
     pub mirrored: u32,
     /// Whether it is cut.
     pub included: bool,
-    /// The shape as in the file, with the grain along x.
-    pub shape: ShapeView,
     /// Extent along the grain.
     pub length: f64,
     /// Extent across the grain.
@@ -770,6 +771,20 @@ pub struct PlacementView {
     pub locked: bool,
 }
 
+/// A marker that a running search found.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct SearchPreview {
+    /// The number of the marker.
+    pub marker: u32,
+    /// Its length.
+    pub length: f64,
+    /// Used share of the cloth in per cent.
+    pub efficiency: f64,
+    /// The pieces on it.
+    pub placements: Vec<PlacementView>,
+}
+
 /// The search that found a marker.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -914,6 +929,28 @@ impl From<&Violation> for ViolationView {
             },
         }
     }
+}
+
+pub(crate) fn placements(
+    spec: &MarkerSpec,
+    marker: &Marker,
+    locked: &BTreeSet<(PieceId, u32)>,
+) -> Vec<PlacementView> {
+    let garment = |piece: PieceId, copy: u32| {
+        let copies = &spec.pieces().get(&piece)?.copies;
+        Some(copies.iter().find(|c| c.copy == copy)?.garment)
+    };
+    let view = |p: &Placement| PlacementView {
+        piece: p.piece.0,
+        copy: p.copy,
+        garment: garment(p.piece, p.copy),
+        mirrored: p.pose.mirrored,
+        degrees: f64::from(p.pose.rotation.millidegrees()) / 1_000.0,
+        x: p.pose.position.x.to_mm(),
+        y: p.pose.position.y.to_mm(),
+        locked: locked.contains(&(p.piece, p.copy)),
+    };
+    marker.placements.iter().map(view).collect()
 }
 
 /// The result of the full check, with the measured values.

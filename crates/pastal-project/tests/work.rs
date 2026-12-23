@@ -262,18 +262,16 @@ fn questions_are_asked_and_answers_can_be_taken_back() -> TestResult {
     assert_eq!(session.view()?.pieces, view.pieces);
 
     let mut session = create(&library, "defect-unknown-layers.dxf")?;
-    let lines = |session: &mut Session| -> Result<usize, ProjectError> {
-        let view = session.view()?;
-        Ok(view.pieces.iter().map(|p| p.shape.lines.len()).sum())
-    };
+    let lines =
+        |session: &Session| -> usize { session.drawings().iter().map(|d| d.lines.len()).sum() };
     assert_eq!(session.view()?.open_questions, 2);
-    let before = lines(&mut session)?;
+    let before = lines(&session);
     session.set_layer("42", LayerUse::Marks)?;
     session.set_layer("KALEM", LayerUse::Ignore)?;
     assert_eq!(session.view()?.open_questions, 0);
-    assert_eq!(lines(&mut session)?, before + 2);
+    assert_eq!(lines(&session), before + 2);
     session.set_layer("42", LayerUse::Ignore)?;
-    assert_eq!(lines(&mut session)?, before);
+    assert_eq!(lines(&session), before);
     assert!(session.set_layer("43", LayerUse::Marks).is_err());
     Ok(())
 }
