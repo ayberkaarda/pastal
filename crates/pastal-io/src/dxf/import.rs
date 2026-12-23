@@ -72,6 +72,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
     let mut context = Context::new(unit.in_mm());
     context.sample_size = style.sample_size.as_deref();
     let mut pieces = Vec::new();
+    let mut blocks = Vec::new();
     let mut rejected = Vec::new();
     let mut seen = HashSet::new();
     for block in &document.blocks {
@@ -85,6 +86,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
                     });
                 }
                 pieces.push(piece);
+                blocks.push(block.name.to_owned());
             }
             Err(reason) => rejected.push(reason),
         }
@@ -100,6 +102,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
             notes: style.notes,
         },
         pieces,
+        blocks,
         warnings,
         rejected,
     })))

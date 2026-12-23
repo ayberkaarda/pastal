@@ -281,6 +281,8 @@ pub struct ImportReport {
     pub file: FileInfo,
     /// Usable pieces in file order.
     pub pieces: Vec<PatternPiece>,
+    /// The block of every piece, in the same order.
+    pub blocks: Vec<String>,
     /// Everything that was assumed, repaired or left out.
     pub warnings: Vec<Warning>,
     /// Blocks that did not become a piece.

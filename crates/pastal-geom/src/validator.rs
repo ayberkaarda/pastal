@@ -350,6 +350,26 @@ pub enum Violation {
     },
 }
 
+impl Violation {
+    /// Whether the placement takes part in the violation.
+    #[must_use]
+    pub fn concerns(&self, index: usize) -> bool {
+        match *self {
+            Self::Missing { .. } => false,
+            Self::Overlap { a, b, .. } | Self::Gap { a, b, .. } => a == index || b == index,
+            Self::Unexpected { placement }
+            | Self::Repeated { placement }
+            | Self::WrongSide { placement }
+            | Self::Orientation { placement }
+            | Self::MixedDirection { placement, .. }
+            | Self::Unmeasurable { placement }
+            | Self::Outside { placement, .. }
+            | Self::Stripe { placement, .. }
+            | Self::Flaw { placement, .. } => placement == index,
+        }
+    }
+}
+
 /// A marker that satisfied every rule. Only [`validate`] creates it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidMarker {
@@ -377,7 +397,50 @@ impl ValidMarker {
     }
 }
 
+/// Finds the violations that one placement takes part in, with the same rules
+/// as [`validate`]. It is much faster, because it compares the outline with its
+/// neighbours only. Used while a piece is being dragged.
+#[must_use]
+pub fn violations_of(spec: &MarkerSpec, marker: &Marker, placement: usize) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    let placed = check_placements(spec, marker, &mut violations);
+    check_directions(spec, &placed, &mut violations);
+    let own: Vec<Placed> = only_own(&placed, placement);
+    check_containment(spec, marker.length, &own, &mut violations);
+    check_stripes(spec, &placed, &mut violations);
+    check_flaws(spec, &own, &mut violations);
+    check_pairs(spec, &placed, Some(placement), &mut violations);
+    violations.retain(|v| v.concerns(placement));
+    violations
+}
+
+/// The smallest distance between two pieces, if any two are closer than
+/// `limit`.
+#[must_use]
+pub fn smallest_gap(spec: &MarkerSpec, marker: &Marker, limit: Um) -> Option<Um> {
+    let placed = check_placements(spec, marker, &mut Vec::new());
+    let mut order: Vec<&Placed> = placed.iter().collect();
+    order.sort_by_key(|p| (p.bounds.min.x, p.index));
+    let mut smallest: Option<Um> = None;
+    for (k, p) in order.iter().enumerate() {
+        for q in order.iter().skip(k + 1) {
+            let limit = smallest.unwrap_or(limit);
+            if q.bounds.min.x > p.bounds.max.x + limit {
+                break;
+            }
+            if near(p.bounds, q.bounds, limit) {
+                let found = distance(&p.outline, &q.outline);
+                if found < limit {
+                    smallest = Some(found);
+                }
+            }
+        }
+    }
+    smallest
+}
+
 /// A placement whose outline is known on the fabric.
+#[derive(Clone)]
 struct Placed<'a> {
     index: usize,
     piece: &'a Piece,
@@ -399,7 +462,7 @@ pub fn validate(spec: &MarkerSpec, marker: Marker) -> Result<ValidMarker, Vec<Vi
     check_containment(spec, marker.length, &placed, &mut violations);
     check_stripes(spec, &placed, &mut violations);
     check_flaws(spec, &placed, &mut violations);
-    check_pairs(spec, &placed, &mut violations);
+    check_pairs(spec, &placed, None, &mut violations);
 
     if violations.is_empty() {
         let doubled_area = placed.iter().map(|p| p.outline.doubled_area()).sum();
@@ -549,7 +612,22 @@ fn check_flaws(spec: &MarkerSpec, placed: &[Placed], violations: &mut Vec<Violat
     }
 }
 
-fn check_pairs(spec: &MarkerSpec, placed: &[Placed], violations: &mut Vec<Violation>) {
+/// The entry of one placement, on its own.
+fn only_own<'a>(placed: &[Placed<'a>], placement: usize) -> Vec<Placed<'a>> {
+    placed
+        .iter()
+        .filter(|p| p.index == placement)
+        .cloned()
+        .collect()
+}
+
+/// Compares all pairs, or only those with the placement `only`.
+fn check_pairs(
+    spec: &MarkerSpec,
+    placed: &[Placed],
+    only: Option<usize>,
+    violations: &mut Vec<Violation>,
+) {
     let Rules {
         tolerance, min_gap, ..
     } = spec.rules;
@@ -562,7 +640,8 @@ fn check_pairs(spec: &MarkerSpec, placed: &[Placed], violations: &mut Vec<Violat
             if q.bounds.min.x > p.bounds.max.x + min_gap {
                 break;
             }
-            if !near(p.bounds, q.bounds, min_gap) {
+            let wanted = only.is_none_or(|o| o == p.index || o == q.index);
+            if !wanted || !near(p.bounds, q.bounds, min_gap) {
                 continue;
             }
             let (a, b) = (p.index.min(q.index), p.index.max(q.index));
