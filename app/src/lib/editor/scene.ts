@@ -90,24 +90,29 @@ export function itemAt(index: number, shape: Shape, pose: Pose, locked: boolean)
   return { index, shape, pose, matrix, box: boundsOf(shape.outline, matrix), locked };
 }
 
+function keep(now: ReadonlySet<number>, last?: ReadonlySet<number>): ReadonlySet<number> {
+  const same = last?.size === now.size && [...now].every((index) => last.has(index));
+  return last && same ? last : now;
+}
+
 /** The pieces that break a rule. Returns `last` if nothing changed. */
 export function violatedIn(
   violations: readonly ViolationView[],
   last?: ReadonlySet<number>
 ): ReadonlySet<number> {
-  const now = new Set(violations.flatMap((violation) => violation.placements));
-  const same = last?.size === now.size && [...now].every((index) => last.has(index));
-  return last && same ? last : now;
+  return keep(new Set(violations.flatMap((violation) => violation.placements)), last);
 }
 
-/** The pieces that are only wrong because of the chosen one. */
+/** The pieces that are only wrong because of the chosen one, or `last` if they are the same. */
 export function partnersOf(
   violations: readonly ViolationView[],
-  chosen: number | null
+  chosen: number | null,
+  last?: ReadonlySet<number>
 ): ReadonlySet<number> {
   const own = violations.filter(({ placements }) => placements.includes(chosen ?? -1));
   const elsewhere = violatedIn(violations.filter((violation) => !own.includes(violation)));
-  return new Set([...violatedIn(own)].filter((i) => i !== chosen && !elsewhere.has(i)));
+  const partners = [...violatedIn(own)].filter((i) => i !== chosen && !elsewhere.has(i));
+  return keep(new Set(partners), last);
 }
 
 export interface MarkerState {

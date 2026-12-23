@@ -98,6 +98,8 @@ test('neighbours of the chosen piece are told apart from pieces that are wrong t
   const all = [violation(1), violation(1, 2), violation(1, 3), violation(3, 4)];
   expect([...partnersOf(all, 1)]).toEqual([2]);
   expect([...partnersOf(all, null)]).toEqual([]);
+  const partners = partnersOf(all, 1);
+  expect(partnersOf([...all], 1, partners)).toBe(partners);
   const known = violatedIn(all);
   expect(violatedIn([...all], known)).toBe(known);
 });

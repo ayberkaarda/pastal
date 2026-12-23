@@ -26,6 +26,7 @@ export class MarkerEditor {
   finished = $state(0);
   private drag: Drag | null = $state.raw(null);
   private lastViolated: ReadonlySet<number> = violatedIn([]);
+  private lastPartners: ReadonlySet<number> = violatedIn([]);
   private readonly marker: number;
   private readonly cloth: () => Cloth;
   private readonly queue = new EditQueue((edit) => this.send(edit));
@@ -69,9 +70,10 @@ export class MarkerEditor {
     return this.lastViolated;
   });
 
-  readonly partners: ReadonlySet<number> = $derived.by(() =>
-    partnersOf(this.violations, this.selected)
-  );
+  readonly partners: ReadonlySet<number> = $derived.by(() => {
+    this.lastPartners = partnersOf(this.violations, this.selected, this.lastPartners);
+    return this.lastPartners;
+  });
 
   readonly length: number = $derived.by(() => {
     const { scene, drag } = this;
