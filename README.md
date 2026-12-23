@@ -4,7 +4,7 @@
 
 English | [Türkçe](README.tr.md)
 
-> **Status.** The foundation is in place: workspace, desktop shell, checks and design decisions. Pattern import, cut planning and nesting are not implemented yet.
+> **Status.** The desktop shell and the geometry core with its independent marker validator are in place. Pattern import, cut planning and nesting are not implemented yet.
 
 ## Requirements
 

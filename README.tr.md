@@ -4,7 +4,7 @@
 
 [English](README.md) | Türkçe
 
-> **Durum.** Temel hazır: çalışma alanı, masaüstü kabuğu, denetimler ve tasarım kararları. Kalıp içe aktarma, kesim planı ve yerleştirme henüz yok.
+> **Durum.** Masaüstü kabuğu ile geometri çekirdeği ve bağımsız pastal doğrulayıcısı hazır. Kalıp içe aktarma, kesim planı ve yerleştirme henüz yok.
 
 ## Gerekenler
 
