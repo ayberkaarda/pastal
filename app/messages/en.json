@@ -130,8 +130,8 @@
       }
     }
   ],
-  "tab_after_patterns": "After the patterns",
-  "tab_after_plan": "After the plan",
+  "tab_after_patterns": "Patterns first",
+  "tab_after_plan": "Plan first",
   "tab_cloth": "Width {width}",
   "tab_next": "Up next",
   "tab_planning": "Being planned",
@@ -1017,7 +1017,8 @@
   ],
   "error_output_failed": "The file could not be made: {reason}.",
   "step_output": "Output",
-  "tab_after_marker": "After the marker",
+  "tab_after_marker": "Marker first",
+  "tab_output_broken": "{count} not valid",
   "tab_output_ready": "{count} ready",
   "tab_output_done": "{done} / {all} done",
   "exported": "Exported",
@@ -1039,6 +1040,7 @@
       }
     }
   ],
+  "output_no_plan": "A cut plan is needed first.",
   "output_searching": "A search is running. When it ends you can export the marker as it is then.",
   "output_view": "View",
   "output_print": "Print a marker",

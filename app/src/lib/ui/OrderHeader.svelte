@@ -56,7 +56,7 @@
       case 'searching':
         return m.tab_after_marker();
       case 'broken':
-        return m.tab_marker_broken({ count: readiness.count });
+        return m.tab_output_broken({ count: readiness.count });
       default:
         return readiness.done > 0
           ? m.tab_output_done({ done: readiness.done, all: readiness.all })

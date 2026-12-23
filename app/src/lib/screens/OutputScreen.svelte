@@ -23,7 +23,7 @@
       case 'outdated':
         return { text: m.plan_outdated(), step: 'plan' };
       default:
-        return { text: m.tab_after_plan(), step: 'plan' };
+        return { text: m.output_no_plan(), step: 'plan' };
     }
   });
 
