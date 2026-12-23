@@ -51,8 +51,10 @@
   {#snippet picture()}
     <div class="grid grid-cols-2 gap-6 p-8">
       {#each [false, true] as flip (flip)}
-        <div class="flex flex-col items-center gap-3 text-center">
-          <PieceDrawing layers={shapes} width={320} height={300} stroke={3} arrow={false} mirrored={flip} />
+        {const count = $derived(flip ? mirrored : drawn)}
+        <div class={['flex flex-col items-center gap-3 text-center', count === 0 && 'opacity-60']}>
+          <PieceDrawing layers={shapes} width={320} height={280} stroke={3} filled={count > 0} mirrored={flip} />
+          <span class="font-condensed text-figure font-extrabold">× {count}</span>
           <span class="font-bold">{flip ? m.quantity_mirrored() : m.quantity_drawn()}</span>
         </div>
       {/each}

@@ -14,13 +14,13 @@
     digits?: number;
     /** A text below the field. */
     hint?: string;
-    /** The label is only read out, because the place of the field explains it. */
-    bare?: boolean;
+    /** The label stands inside the field, before the number. */
+    inline?: boolean;
     /** Takes the new value over and returns why it was refused. */
     commit: (value: number) => Promise<CommandFailure | null>;
   }
 
-  let { label, value, unit = '', digits = 1, hint = '', bare = false, commit }: Props = $props();
+  let { label, value, unit = '', digits = 1, hint = '', inline = false, commit }: Props = $props();
 
   const id = $props.id();
   /** What was typed and not taken over yet. */
@@ -41,12 +41,17 @@
 </script>
 
 <div class="flex w-full flex-col gap-1">
-  <label class={bare ? 'sr-only' : 'text-note leading-[21px] font-semibold'} for={id}>
-    {label}{#if unit}<span class="sr-only">&nbsp;({unit})</span>{/if}
-  </label>
+  {#snippet title()}
+    <label class="text-note leading-[21px] font-semibold" for={id}>
+      {label}{#if unit}<span class="sr-only">&nbsp;({unit})</span>{/if}
+    </label>
+  {/snippet}
+  {#if !inline}{@render title()}{/if}
   <span class={['field', problem !== null && 'field-wrong']}>
+    {#if inline}{@render title()}{/if}
     <input
       {id}
+      class={[inline && 'text-right']}
       type="text"
       inputmode={digits === 0 ? 'numeric' : 'decimal'}
       autocomplete="off"

@@ -95,7 +95,12 @@
   bind:this={canvas}
   {scene}
   {label}
-  overlay={{ selected: editor.item, violated: editor.violated, length: editor.length }}
+  overlay={{
+    selected: editor.item,
+    violated: editor.violated,
+    partners: editor.partners,
+    length: editor.length
+  }}
   editing={{
     choose: (item) => {
       refused = false;
@@ -115,7 +120,7 @@
 />
 <p class="sr-only" aria-live="polite">{spoken}</p>
 <div
-  class="mt-3.5 grid grid-cols-[minmax(0,1.74fr)_minmax(0,1fr)_minmax(250px,0.77fr)] max-xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)] max-lg:grid-cols-1"
+  class="mt-3.5 grid grid-cols-[minmax(0,1fr)_396px_minmax(262px,0.44fr)] max-xl:grid-cols-[minmax(0,1fr)_372px_270px] max-lg:grid-cols-1"
 >
   {#if editor.violations.length > 0}
     <ViolationPanel {order} {editor} {scene} {show} />
@@ -138,7 +143,7 @@
   {/if}
   <PiecePanel {editor} {scene} {show} />
   <section
-    class="flex flex-col gap-2 bg-table-deep py-4 pr-8 pl-6 max-xl:col-span-2 max-lg:col-span-1 max-lg:px-4"
+    class="flex flex-col gap-2 bg-table-deep py-4 pr-8 pl-6 max-xl:px-5"
     aria-labelledby="again"
   >
     <h2 id="again" class="text-section font-extrabold">{m.search_again_title()}</h2>

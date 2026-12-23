@@ -36,6 +36,7 @@
     const others = itemsIn(scene, visible(camera, frame)).filter(({ index }) => index !== item.index);
     drawItems(pen, [...others, item], ({ index }) => ({
       violated: violated.has(index),
+      partner: violated.has(index) && index !== item.index,
       selected: false,
       patterned
     }));

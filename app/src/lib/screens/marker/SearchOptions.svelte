@@ -18,10 +18,10 @@
   ]);
 </script>
 
-<fieldset class="flex flex-wrap gap-x-4">
+<fieldset class="flex flex-wrap gap-x-3.5 max-xl:gap-x-2.5">
   <legend class="sr-only">{m.duration_title()}</legend>
   {#each DURATIONS as { value, text } (value)}
-    <label class="option gap-2">
+    <label class="option gap-1.5 max-xl:text-note">
       <input type="radio" name="duration" {value} bind:group={seconds} />{text}
     </label>
   {/each}

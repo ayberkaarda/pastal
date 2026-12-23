@@ -100,6 +100,20 @@ function distanceToOutline(outline: readonly Point[], [x, y]: Point): number {
   return Math.sqrt(best);
 }
 
+/** The direction of the edge that is closest to a point, as a unit vector. */
+export function edgeAt(outline: readonly Point[], at: Point): Point {
+  let best = { distance: Infinity, direction: [1, 0] as Point };
+  outline.forEach((end, i) => {
+    const start = outline.at(i - 1) ?? end;
+    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+    if (length < 1e-9) return;
+    const distance = distanceToOutline([start, end], at);
+    const direction: Point = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
+    if (distance < best.distance) best = { distance, direction };
+  });
+  return best.direction;
+}
+
 const STEPS = 16;
 const ROUNDS = 4;
 

@@ -35,6 +35,8 @@
       (_, i) => range.low + i * range.grid
     )
   );
+  /** Whole seconds on the axis: quarters of two minutes, thirds of thirty seconds. */
+  const marks = $derived(search.seconds % 60 === 0 ? [0, 0.25, 0.5, 0.75, 1] : [0, 1 / 3, 2 / 3, 1]);
   const path = $derived(
     steps.map(({ at, length }, i) => (i === 0 ? `M${x(at)} ${y(length)}` : `H${x(at)}V${y(length)}`)).join('')
   );
@@ -57,7 +59,7 @@
       {fixed(length, 0)}
     </text>
   {/each}
-  {#each [0, 0.25, 0.5, 0.75, 1] as share (share)}
+  {#each marks as share (share)}
     <text
       x={LEFT + (RIGHT - LEFT) * share}
       y={HEIGHT - 8}

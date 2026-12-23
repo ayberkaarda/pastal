@@ -100,6 +100,16 @@ export function violatedIn(
   return last && same ? last : now;
 }
 
+/** The pieces that are only wrong because of the chosen one. */
+export function partnersOf(
+  violations: readonly ViolationView[],
+  chosen: number | null
+): ReadonlySet<number> {
+  const own = violations.filter(({ placements }) => placements.includes(chosen ?? -1));
+  const elsewhere = violatedIn(violations.filter((violation) => !own.includes(violation)));
+  return new Set([...violatedIn(own)].filter((i) => i !== chosen && !elsewhere.has(i)));
+}
+
 export interface MarkerState {
   readonly placements: readonly PlacementView[];
   readonly violations: readonly ViolationView[];

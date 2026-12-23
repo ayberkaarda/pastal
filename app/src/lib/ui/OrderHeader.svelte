@@ -80,7 +80,7 @@
 </script>
 
 <header class="flex items-end gap-6 bg-table px-8 pt-2.5 max-lg:flex-wrap max-lg:gap-3 max-lg:px-4">
-  <div class="min-w-0 flex-[0_1_290px] pb-1.5">
+  <div class="min-w-0 flex-[0_1_290px] max-xl:basis-[190px] pb-1.5">
     <button
       type="button"
       class="block font-condensed text-[31px] leading-8 font-extrabold hover:text-focus"
@@ -111,7 +111,7 @@
     {/each}
   </nav>
   <div class="flex flex-none items-center gap-4 pb-2.5 max-lg:ml-auto">
-    <span class="text-small text-ink-soft">{savedNote}</span>
+    <span class="text-small text-ink-soft max-xl:w-[96px]">{savedNote}</span>
     <LanguageSwitch />
   </div>
 </header>

@@ -25,6 +25,8 @@
     /** Pixels per millimetre, to compare drawings. Fits the space if missing. */
     scale?: number | null;
     mirrored?: boolean;
+    /** Filled with the colour of the size, for one large drawing. */
+    filled?: boolean;
   }
 
   let {
@@ -35,7 +37,8 @@
     stroke = 1.8,
     arrow = true,
     scale = null,
-    mirrored = false
+    mirrored = false,
+    filled = false
   }: Props = $props();
 
   const box = $derived(union(layers.map((layer) => boundsOf(layer.shape.outline))));
@@ -65,7 +68,7 @@
   {#each layers as { shape, ink, faint }, index (index)}
     <path
       d={svgPath(shape.outline, true, place)}
-      fill={index === 0 ? '#EEF3F6' : 'none'}
+      fill={index > 0 ? 'none' : filled ? ink.fill : '#EEF3F6'}
       stroke={ink.line}
       stroke-width={faint ? stroke * 0.7 : stroke}
       stroke-opacity={faint ? 0.6 : 1}

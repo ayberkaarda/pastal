@@ -2,8 +2,8 @@
   import type { Direction } from '#lib/bindings/Direction.js';
   import type { Scene } from '#lib/editor/scene.js';
   import { errorText } from '#lib/i18n/errorText.js';
-  import { cm, degrees, list } from '#lib/i18n/format.js';
-  import { itemName, tiltOf } from '#lib/i18n/violationText.js';
+  import { cm, degrees } from '#lib/i18n/format.js';
+  import { itemName } from '#lib/i18n/violationText.js';
   import { m } from '#lib/paraglide/messages.js';
   import type { MarkerEditor } from '#lib/state/editor.svelte.js';
   import Icon, { type IconName } from '#lib/ui/Icon.svelte';
@@ -44,7 +44,7 @@
 </script>
 
 <section
-  class="flex min-w-0 flex-col gap-2 bg-table px-6 py-4 max-lg:px-4"
+  class="flex min-w-0 flex-col gap-2 bg-table px-6 py-4 max-xl:px-5 max-lg:px-4"
   aria-labelledby="piece"
 >
   <div class="flex items-center gap-3">
@@ -73,7 +73,7 @@
   <p class="text-note leading-[21px]">
     {#if item}
       x {cm(item.pose.x)}, y {cm(item.pose.y)}.
-      {m.directions_allowed({ list: list(directions.map((direction) => degrees(direction))) })}
+      {m.directions_allowed({ list: directions.map((direction) => degrees(direction)).join(', ') })}
     {:else}
       {m.piece_hint()}
     {/if}
@@ -81,12 +81,12 @@
   {#if editor.failure}
     <p class="text-note font-bold text-violation" role="alert">{errorText(editor.failure)}</p>
   {/if}
-  <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-    <div class="flex gap-2">
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="flex gap-1.5">
       {#each ARROWS as arrow (arrow.direction)}
         <button
           type="button"
-          class="button button-icon"
+          class="button button-icon w-[50px] max-xl:w-[46px]"
           aria-label={arrow.label()}
           {disabled}
           onclick={(event) => {
@@ -96,8 +96,9 @@
       {/each}
     </div>
     {#if item}
-      <div class="w-[118px]">
+      <div class="min-w-[116px] flex-1">
         <NumberField
+          inline
           label={m.piece_angle()}
           value={item.pose.degrees}
           unit="°"
@@ -119,14 +120,6 @@
       onclick={() => {
         editor.turn();
       }}><Icon name="turn" size={20} />{directions.length > 2 ? m.turn_next() : '180°'}</button
-    >
-    <button
-      type="button"
-      class="button button-short"
-      disabled={disabled || (item !== null && tiltOf(item) === 0)}
-      onclick={() => {
-        editor.straighten();
-      }}>{m.straighten_short()}</button
     >
     <button
       type="button"

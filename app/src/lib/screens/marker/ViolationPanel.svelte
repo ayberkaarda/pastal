@@ -58,10 +58,10 @@
 
 {#if text}
   <section
-    class="grid grid-cols-[minmax(0,1fr)_minmax(340px,1.3fr)] gap-[18px] bg-violation py-4 pr-3.5 pl-8 text-white max-lg:px-4 max-sm:grid-cols-1"
+    class="grid grid-cols-[minmax(0,1fr)_386px] gap-[18px] bg-violation py-4 pr-3.5 pl-8 text-white max-xl:grid-cols-1 max-lg:px-4"
     aria-labelledby="violation"
   >
-    <div class="min-h-[190px] overflow-hidden rounded-control bg-cloth max-sm:hidden">
+    <div class="min-h-[190px] overflow-hidden rounded-control bg-cloth max-xl:hidden">
       {#if item}<CloseUp {scene} {item} violated={editor.violated} />{/if}
     </div>
     <div class="flex min-w-0 flex-col gap-1">

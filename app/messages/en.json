@@ -132,7 +132,7 @@
   ],
   "tab_after_patterns": "After the patterns",
   "tab_after_plan": "After the plan",
-  "tab_cloth": "Usable width {width}",
+  "tab_cloth": "Width {width}",
   "tab_next": "Up next",
   "tab_planning": "Being planned",
   "tab_plan": [
@@ -472,7 +472,8 @@
     }
   ],
   "plan_title_empty": "How many garments are to be cut?",
-  "plan_intro": "A plus marks garments beyond the order: {extra} in total. Per size, up to {over} more and {under} fewer are allowed.",
+  "plan_intro": "A plus marks garments beyond the order: {extra} in total. The limit is {over} per size.",
+  "plan_intro_exact": "Every colour and size is cut exactly as ordered.",
   "plan_intro_empty": "Enter them by size and colour. You can also paste from a spreadsheet.",
   "plan_needs_quantities": "Enter at least one quantity first.",
   "plan_make": "Make the plan",
@@ -605,7 +606,7 @@
   "lay_picture": "Lay {number}, marker of {length}",
   "lay_no_picture": "This marker does not fit the patterns any more.",
   "lay_plies": "Plies by colour",
-  "plies": "plies",
+  "plies": "Plies",
   "ratio_garments": [
     {
       "declarations": [
@@ -782,7 +783,6 @@
   "turn_next": "Turn",
   "turn_refused": "This piece has only one allowed direction.",
   "straighten": "Turn to {angle}",
-  "straighten_short": "Straighten",
   "lock": "Lock",
   "unlock": "Unlock",
   "undo": "Undo",

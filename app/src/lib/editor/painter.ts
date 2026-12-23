@@ -23,6 +23,8 @@ export interface Overlay {
   readonly selected: Item | null;
   /** Pieces that take part in a violation right now. */
   readonly violated: ReadonlySet<number>;
+  /** Pieces that are only wrong because of the chosen one. */
+  readonly partners: ReadonlySet<number>;
   /** The current end of the marker. */
   readonly length: number;
 }
@@ -86,7 +88,7 @@ export class Painter {
 
   select(overlay: Overlay): void {
     const other = overlay.selected?.index !== this.overlay?.selected?.index;
-    const violated = this.overlay?.violated !== overlay.violated;
+    const violated = this.overlay?.violated !== overlay.violated || this.overlay.partners !== overlay.partners;
     this.overlay = overlay;
     this.request(other || violated, true);
   }
@@ -130,7 +132,10 @@ export class Painter {
     const height = Math.round(this.size.height * ratio);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    return { context: this.layers[layer], camera: this.camera, frame: this.area, ratio };
+    const { camera, area } = this;
+    // The cloth goes on behind the end of a short marker.
+    const length = Math.max(area.length, area.width / camera.scale);
+    return { context: this.layers[layer], camera, frame: { ...area, length }, ratio };
   }
 
   private paint(): void {
@@ -141,6 +146,7 @@ export class Painter {
     const violated = overlay?.violated ?? scene.violated;
     const lookOf = (item: Item): Look => ({
       violated: violated.has(item.index),
+      partner: overlay?.partners.has(item.index) ?? false,
       selected: item.index === selected?.index,
       patterned
     });

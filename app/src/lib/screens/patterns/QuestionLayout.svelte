@@ -125,7 +125,7 @@
           {const now = $derived(step.key === current)}
           {const number = $derived(decisions.indexOf(step) + 1)}
           <li
-            class="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 rounded-control px-3.5 py-2 max-lg:basis-48 {now
+            class="flex min-h-[58px] max-w-[340px] min-w-0 flex-1 items-center gap-3 rounded-control px-3.5 py-2 max-lg:basis-48 {now
               ? 'border-3 border-ink bg-paper'
               : 'border-2 border-rule'}"
             aria-current={now ? 'step' : undefined}

@@ -45,7 +45,7 @@
           check.smallest_gap === null
             ? m.valid_gap_far()
             : m.valid_gap_text({
-                gap: millimetres(check.smallest_gap),
+                gap: millimetres(check.smallest_gap, 1),
                 min: millimetres(check.required_gap)
               })
       },

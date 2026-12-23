@@ -18,7 +18,8 @@ function numberFormat(digits: number, fixed: boolean): Intl.NumberFormat {
 
 /** A number with exactly this many digits after the comma. */
 export function fixed(value: number, digits: number): string {
-  return numberFormat(digits, true).format(value);
+  // Without a "-0,0" for a tiny negative number.
+  return numberFormat(digits, true).format(Number(value.toFixed(digits)) + 0);
 }
 
 /** A number with at most this many digits after the comma. */
@@ -58,8 +59,8 @@ export function metres(mm: number, digits = 2): string {
 }
 
 /** Millimetres, written in millimetres. */
-export function millimetres(mm: number): string {
-  return `${short(mm, 2)}${HARD_SPACE}mm`;
+export function millimetres(mm: number, digits = 2): string {
+  return `${short(mm, digits)}${HARD_SPACE}mm`;
 }
 
 /** The size of a piece: centimetres up to two metres, then metres. */

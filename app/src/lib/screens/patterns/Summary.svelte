@@ -52,9 +52,9 @@
       <thead>
         <tr class="border-b-3 border-ink text-left text-note">
           <th scope="col" class="w-[19%] pr-2.5 pb-2 font-bold">{m.column_piece()}</th>
-          <th scope="col" class="w-[20%] px-2.5 pb-2 font-bold">{m.column_name()}</th>
-          <th scope="col" class="w-[16%] px-2.5 pb-2 font-bold">{m.column_copies()}</th>
-          <th scope="col" class="px-2.5 pb-2 font-bold">
+          <th scope="col" class="w-[19%] px-2.5 pb-2 font-bold">{m.column_name()}</th>
+          <th scope="col" class="w-[14%] px-2.5 pb-2 font-bold">{m.column_copies()}</th>
+          <th scope="col" class="px-2.5 pb-2 font-bold whitespace-nowrap">
             {base === null ? m.column_extent() : m.column_extent_of({ size: base })}
           </th>
           <th scope="col" class="px-2.5 pb-2 font-bold">{m.column_rules()}</th>

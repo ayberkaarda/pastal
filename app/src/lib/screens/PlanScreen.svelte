@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { OrderView } from '#lib/bindings/OrderView.js';
   import { errorText } from '#lib/i18n/errorText.js';
-  import { cm, limit, metres, short } from '#lib/i18n/format.js';
+  import { cm, fixed, limit, metres, short } from '#lib/i18n/format.js';
   import { total } from '#lib/model/plans.js';
+  import { quantityAt } from '#lib/model/table.js';
   import { m } from '#lib/paraglide/messages.js';
   import { jobs } from '#lib/state/jobs.svelte.js';
   import { workspace } from '#lib/state/workspace.svelte.js';
@@ -22,6 +23,14 @@
   const current = $derived(plans !== null && !plans.outdated);
   const ordered = $derived(total(order.order));
   const cut = $derived(plan ? total(plan.garments) : 0);
+  /** Garments cut beyond the order, by size and colour. */
+  const differences = $derived(
+    (plan?.garments ?? []).map(
+      ({ colour, size, quantity }) => quantity - quantityAt(order.order, colour, size)
+    )
+  );
+  const exact = $derived(differences.every((difference) => difference === 0));
+  const extra = $derived(differences.reduce((sum, difference) => sum + Math.max(0, difference), 0));
   const stopped = $derived(jobs.planFailure?.code === 'cancelled');
 
   const title = $derived.by((): string => {
@@ -48,22 +57,20 @@
 
 <main class="grid flex-1 grid-cols-[minmax(0,1fr)_392px] max-lg:grid-cols-1">
   <div class="flex min-w-0 flex-col gap-7 py-5 pr-7 pl-8 max-lg:px-4">
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <div class="flex items-end justify-between gap-x-6 gap-y-3 max-sm:flex-wrap">
       <div>
         <h1 {@attach focusHeading} class="text-title font-extrabold">{title}</h1>
         <p class="font-medium text-ink-soft">
           {current && plan
-            ? m.plan_intro({
-                extra: Math.abs(cut - ordered),
-                over: limit(order.room.over),
-                under: limit(order.room.under)
-              })
+            ? exact
+              ? m.plan_intro_exact()
+              : m.plan_intro({ extra, over: limit(order.room.over) })
             : m.plan_intro_empty()}
         </p>
       </div>
       {#if plan && current}
-        <dl class="flex gap-8">
-          <Figure label={m.figure_cloth()} value={short(plan.cloth / 1000, 1)} unit="m" />
+        <dl class="flex flex-none gap-8">
+          <Figure label={m.figure_cloth()} value={fixed(plan.cloth / 1000, 1)} unit="m" />
           <Figure label={m.figure_cut()} value={short(cut)} unit={m.pieces_unit()} />
         </dl>
       {/if}

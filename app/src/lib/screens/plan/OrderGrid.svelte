@@ -119,7 +119,7 @@
 </script>
 
 {#snippet surplus(value: number)}
-  <span class="inline-block w-[34px] text-left text-body font-extrabold text-surplus">
+  <span class="inline-block w-[32px] text-left text-body font-extrabold text-surplus">
     {#if value !== 0}
       <span aria-hidden="true">{value > 0 ? '+' : '−'}{short(Math.abs(value))}</span>
       <span class="sr-only">
@@ -133,9 +133,9 @@
   <table bind:this={table} class="w-full border-collapse">
     <thead>
       <tr class="border-b-3 border-ink">
-        <th scope="col" class="w-[25%] pb-2 text-left text-note font-bold">{m.ordered_garments()}</th>
+        <th scope="col" class="w-[24%] pb-2 text-left text-note font-bold">{m.ordered_garments()}</th>
         {#each order.sizes as size (size)}
-          <th scope="col" class="px-1 pb-2 pr-[42px] text-right">
+          <th scope="col" class="pb-2 pr-[36px] text-right">
             {#if size === ''}
               <span class="text-note font-bold">{m.column_garments()}</span>
             {:else}
@@ -143,7 +143,7 @@
             {/if}
           </th>
         {/each}
-        <th scope="col" class="pr-[34px] pb-2 text-right text-note font-bold">{m.total()}</th>
+        <th scope="col" class="pr-[36px] pb-2 text-right text-note font-bold">{m.total()}</th>
         <th class="w-[44px]"><span class="sr-only">{m.column_change()}</span></th>
       </tr>
     </thead>
@@ -154,7 +154,8 @@
             <span class="flex items-center gap-2.5">
               <Dye name={row.colour} />
               <input
-                class="cell text-left text-[19px]! font-bold"
+                class="cell w-full text-left text-[19px]! font-bold"
+                size="6"
                 data-row={row.id}
                 type="text"
                 maxlength="200"
@@ -173,10 +174,10 @@
           </th>
           {#each order.sizes as size, j (size)}
             {const text = $derived(row.cells[size] ?? '')}
-            <td class="px-1 text-right">
-              <span class="inline-flex items-center gap-1.5">
+            <td class="text-right">
+              <span class="inline-flex items-center gap-1">
                 <input
-                  class="cell w-[76px] text-right"
+                  class="cell w-[74px] text-right"
                   type="text"
                   inputmode="numeric"
                   autocomplete="off"
@@ -217,7 +218,7 @@
       <tr class="h-[50px] border-t-3 border-ink text-[22px] font-extrabold">
         <th scope="row" class="text-left text-[19px]">{m.total()}</th>
         {#each order.sizes as size (size)}
-          <td class="px-1 text-right whitespace-nowrap">
+          <td class="text-right whitespace-nowrap">
             {short(sum({ size }))}
             {@render surplus(extra({ size }))}
           </td>

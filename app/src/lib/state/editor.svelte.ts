@@ -6,7 +6,7 @@ import type { Edit } from '#lib/bindings/Edit.js';
 import type { ViolationView } from '#lib/bindings/ViolationView.js';
 import { EditQueue } from '#lib/editor/edits.js';
 import { Latest } from '#lib/editor/latest.js';
-import { itemAt, sceneOf, violatedIn, type Item, type Scene } from '#lib/editor/scene.js';
+import { itemAt, partnersOf, sceneOf, violatedIn, type Item, type Scene } from '#lib/editor/scene.js';
 import { nearestDirection, nextDirection, type Pose } from '#lib/model/geometry.js';
 import { markers, type LoadedMarker } from './markers.svelte';
 import { workspace } from './workspace.svelte';
@@ -68,6 +68,10 @@ export class MarkerEditor {
     this.lastViolated = violatedIn(this.violations, this.lastViolated);
     return this.lastViolated;
   });
+
+  readonly partners: ReadonlySet<number> = $derived.by(() =>
+    partnersOf(this.violations, this.selected)
+  );
 
   readonly length: number = $derived.by(() => {
     const { scene, drag } = this;

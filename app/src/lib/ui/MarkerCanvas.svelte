@@ -12,7 +12,7 @@
     type Frame
   } from '#lib/editor/camera.js';
   import { Painter, type Overlay, type Saving } from '#lib/editor/painter.js';
-  import { hit, type Item, type Scene } from '#lib/editor/scene.js';
+  import { hit, violatedIn, type Item, type Scene } from '#lib/editor/scene.js';
   import type { Point } from '#lib/model/geometry.js';
 
   interface Props {
@@ -34,6 +34,7 @@
   let { scene, overlay = null, saving = null, label, editing = null }: Props = $props();
 
   const STEP = 1.25;
+  const NOBODY: ReadonlySet<number> = violatedIn([]);
   /** Pixels that the pointer has to move before a piece follows it. */
   const SLACK = 3;
 
@@ -81,7 +82,12 @@
   });
 
   $effect(() => {
-    painter?.select(overlay ?? { selected: null, violated: scene.violated, length: scene.length });
+    painter?.select(overlay ?? {
+        selected: null,
+        violated: scene.violated,
+        partners: NOBODY,
+        length: scene.length
+      });
   });
 
   /** Scrolls until a piece can be seen. */
@@ -215,7 +221,7 @@
   }
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col">
+<div class="flex min-h-0 flex-1 flex-col px-8 max-lg:px-4">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={stage}

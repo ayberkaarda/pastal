@@ -30,9 +30,16 @@ export interface Pen {
 
 export interface Look {
   readonly violated: boolean;
+  /** Only wrong because of the chosen piece, which is marked instead. */
+  readonly partner?: boolean;
   readonly selected: boolean;
   /** The pattern of the cloth shows through the piece. */
   readonly patterned: boolean;
+}
+
+/** A partner of a violation keeps its colours and only gets a red line. */
+function settled(look: Look): Look {
+  return look.partner ? { ...look, violated: false } : look;
 }
 
 /** From the millimetres of a piece to the pixels of the screen. */
@@ -81,7 +88,8 @@ function strokeWidth(scale: number): number {
 }
 
 /** Draws a piece without its name. */
-export function drawPiece(pen: Pen, item: Item, look: Look): void {
+export function drawPiece(pen: Pen, item: Item, given: Look): void {
+  const look = settled(given);
   const { context, camera } = pen;
   const { shape } = item;
   const { ink } = shape;
@@ -109,12 +117,13 @@ export function drawPiece(pen: Pen, item: Item, look: Look): void {
     context.strokeStyle = look.violated ? COLOURS.violation : ink.line;
     context.stroke(shape.inner);
   }
-  if (shape.narrow && !look.violated && !look.selected) return;
-  const width = look.violated ? 6 : look.selected ? 5 : strokeWidth(camera.scale);
+  if (shape.narrow && !look.violated && !look.selected && !look.partner) return;
+  const width = look.violated ? 6 : look.partner ? 4 : look.selected ? 5 : strokeWidth(camera.scale);
   context.lineWidth = (small ? Math.min(width, 3) : width) * pixel;
   context.lineJoin = 'round';
-  context.strokeStyle = look.violated ? COLOURS.violation : look.selected ? COLOURS.ink : ink.line;
-  const dashed = !small && !look.violated && !look.selected && ink.dash.length > 0;
+  const red = look.violated || look.partner;
+  context.strokeStyle = red ? COLOURS.violation : look.selected ? COLOURS.ink : ink.line;
+  const dashed = !small && !red && !look.selected && ink.dash.length > 0;
   if (dashed) context.setLineDash(ink.dash.map((length) => length * pixel));
   context.stroke(shape.cut);
   if (dashed) context.setLineDash([]);
@@ -170,7 +179,8 @@ function arrow(context: CanvasRenderingContext2D, item: Item, x: number, y: numb
 }
 
 /** The size, the name, the direction of the grain and the lock of a piece. */
-export function drawName(pen: Pen, item: Item, look: Look): void {
+export function drawName(pen: Pen, item: Item, given: Look): void {
+  const look = settled(given);
   const { context, camera } = pen;
   const { shape, locked } = item;
   const room = shape.spot.radius * 2 * camera.scale;
@@ -452,6 +462,6 @@ export function drawItems(
     const look = lookOf(item);
     drawName(pen, item, look);
     if (look.patterned) drawReference(pen, item);
-    if (look.violated) drawWarning(pen, item);
+    if (look.violated && !look.partner) drawWarning(pen, item);
   }
 }

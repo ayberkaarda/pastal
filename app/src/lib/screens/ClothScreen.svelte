@@ -67,14 +67,15 @@
     return new CommandFailure({ code: failure.code, message_key: '', details });
   }
 
-  function addFlaw(x: number, y: number): void {
+  function addFlaw(x: number, y: number, open = false): void {
     const flaw: FlawArea = {
       x: Math.round(Math.max(0, x - FLAW / 2)),
       y: Math.round(Math.min(usable - FLAW, Math.max(0, y - FLAW / 2))),
       length: FLAW,
       width: FLAW
     };
-    openedFlaw = cloth.flaws.length;
+    // Without a pointer, the place has to be typed.
+    openedFlaw = open ? cloth.flaws.length : null;
     void tell({ flaws: [...cloth.flaws, flaw] });
   }
 </script>
@@ -183,9 +184,11 @@
         {/each}
       </div>
     </fieldset>
-    <div class={['panel', cloth.flaws.length > 0 && 'bg-marker-pale']}>
+    <div class="flex min-w-0 flex-col bg-table">
+      <div class="px-5 pt-3 pb-3.5">
       <NumberField label={m.gap_field()} value={cloth.min_gap} unit="mm" digits={2} commit={(min_gap) => set({ min_gap })} />
-      <div class="mt-2 border-t border-rule pt-2">
+      </div>
+      <div class={['flex-1 border-t border-rule px-5 pt-2.5 pb-3.5', cloth.flaws.length > 0 && 'bg-marker-pale']}>
         <FlawList
           flaws={cloth.flaws}
           opened={openedFlaw}
@@ -193,7 +196,7 @@
             openedFlaw = index;
           }}
           add={() => {
-            addFlaw(1000, usable / 2);
+            addFlaw(1000, usable / 2, true);
           }}
           save={(flaws) => set({ flaws })}
         />

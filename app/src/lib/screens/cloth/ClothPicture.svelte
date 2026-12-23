@@ -104,7 +104,12 @@
     {#each ticks(0, shown, scale) as { at, label } (at)}
       <path d="M{at * scale + 1} {RULER - 3}v{label === null ? -6 : -13}" stroke="#15233B" stroke-width="2" />
       {#if label !== null}
-        <text x={at * scale} y="14" text-anchor={at === 0 ? 'start' : 'middle'}>{label}</text>
+        {const last = $derived(at * scale > WIDTH - 30)}
+        <text
+          x={at * scale - (last ? 8 : 0)}
+          y="14"
+          text-anchor={at === 0 ? 'start' : last ? 'end' : 'middle'}>{label}</text
+        >
       {/if}
     {/each}
   </g>
@@ -157,12 +162,22 @@
     {#if patterned}
       <rect x={x - 26} y={y - 24} width="52" height="42" rx="4" fill="#fff" />
     {/if}
+    {const low = $derived((sample.box.high - sample.box.low) * scale < 92)}
+    {const arrow = $derived(y + (low ? 20 : 26))}
     <g text-anchor="middle" fill={sample.ink.line} font-family="Sofia Sans Condensed, Arial Narrow, sans-serif">
-      <text {x} y={y - 22} font-size="17" font-weight="600">{patterned ? '' : sample.name}</text>
-      <text {x} y={y + 10} font-size="36" font-weight="800">{sample.size ?? ''}</text>
+      {#if low}
+        <text {x} y={y + 6} font-size="17" font-weight="600"
+          >{patterned ? '' : `${sample.name} `}<tspan font-size="30" font-weight="800"
+            >{sample.size ?? ''}</tspan
+          ></text
+        >
+      {:else}
+        <text {x} y={y - 22} font-size="17" font-weight="600">{patterned ? '' : sample.name}</text>
+        <text {x} y={y + 10} font-size="36" font-weight="800">{sample.size ?? ''}</text>
+      {/if}
     </g>
     <path
-      d="M{x - 28} {y + 26}h56M{x - 21} {y + 22}l-7 4 7 4M{x + 21} {y + 22}l7 4-7 4"
+      d="M{x - 28} {arrow}h56M{x - 21} {arrow - 4}l-7 4 7 4M{x + 21} {arrow - 4}l7 4-7 4"
       fill="none"
       stroke={sample.ink.line}
       stroke-width="2.2"
@@ -174,7 +189,7 @@
         <rect
           x="-14"
           y="-30"
-          width={Math.min(room - 10, 420)}
+          width={Math.min(room - 10, Math.max(...notes.map((line) => line.length)) * 8.4 + 28)}
           height={notes.length * 24 + 24}
           rx="4"
           fill="#fff"
