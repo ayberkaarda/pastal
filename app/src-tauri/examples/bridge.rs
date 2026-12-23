@@ -7,6 +7,9 @@
 //! - `GET /<workspace>/events/<n>` waits for the events after the first `n`.
 //! - `POST /<workspace>/choose/<file>` sets the file that the next
 //!   `import_dxf` returns instead of asking with a dialog.
+//! - `POST /<workspace>/save/<file>` sets the name under which the next export
+//!   is saved in the workspace instead of asking with a dialog.
+//! - `GET /<workspace>/saved/<file>` returns such a file in Base64.
 //! - `POST /<workspace>/drop/<file>` drops a file on the window.
 //!
 //! Files are names from `fixtures/dxf`.
@@ -23,6 +26,7 @@ use std::{
     time::Duration,
 };
 
+use base64::{Engine, prelude::BASE64_STANDARD};
 use pastal_app::{desk::Desk, with_commands};
 use serde_json::{Value, json};
 use tauri::{
@@ -50,6 +54,8 @@ struct Workspace {
     desk: Desk,
     events: Events,
     chosen: Mutex<Option<PathBuf>>,
+    target: Mutex<Option<PathBuf>>,
+    folder: PathBuf,
 }
 
 impl Workspace {
@@ -79,6 +85,8 @@ impl Workspace {
             desk,
             events,
             chosen: Mutex::default(),
+            target: Mutex::default(),
+            folder,
         })
     }
 
@@ -93,6 +101,12 @@ impl Workspace {
                     .map_err(|e| json!(e)),
                 None => Ok(json!({ "kind": "cancelled" })),
             };
+        }
+        if command == "export_marker" || command == "export_report" {
+            let target = self.target.lock().expect("no thread panics here").take();
+            return target.map_or(Ok(Value::Null), |path| {
+                self.export(command, &path, arguments)
+            });
         }
         let request = InvokeRequest {
             cmd: command.to_owned(),
@@ -109,6 +123,21 @@ impl Workspace {
             }
             InvokeResponseBody::Raw(_) => Err(json!("no command returns bytes")),
         }
+    }
+
+    /// What the export commands do after their dialog.
+    fn export(&self, command: &str, path: &Path, arguments: Value) -> Result<Value, Value> {
+        let saved = if command == "export_marker" {
+            self.desk.output_extension().map_err(|e| json!(e))?;
+            self.desk.save_output(path)
+        } else {
+            let mut arguments = arguments;
+            let text = |e: serde_json::Error| json!(e.to_string());
+            let report = serde_json::from_value(arguments["report"].take()).map_err(text)?;
+            let format = serde_json::from_value(arguments["format"].take()).map_err(text)?;
+            self.desk.save_report(path, report, format)
+        };
+        saved.map(|file| json!(file)).map_err(|e| json!(e))
     }
 
     fn events_after(&self, count: usize) -> Value {
@@ -167,6 +196,16 @@ impl Bridge {
                 *workspace.chosen.lock().expect("no thread panics here") = Some(fixture(name)?);
                 Ok(Value::Null)
             }
+            "save" => {
+                let path = workspace.folder.join(simple(name)?);
+                *workspace.target.lock().expect("no thread panics here") = Some(path);
+                Ok(Value::Null)
+            }
+            "saved" => {
+                let content = std::fs::read(workspace.folder.join(simple(name)?));
+                let content = content.map_err(|e| json!(e.to_string()))?;
+                Ok(json!(BASE64_STANDARD.encode(content)))
+            }
             "drop" => {
                 workspace.desk.drop_file(fixture(name)?);
                 Ok(Value::Null)
@@ -176,13 +215,17 @@ impl Bridge {
     }
 }
 
-fn fixture(name: &str) -> Result<PathBuf, Value> {
+fn simple(name: &str) -> Result<&str, Value> {
     if name.contains(['/', '\\', ':']) || name.starts_with('.') {
-        return Err(json!("only names of fixtures"));
+        return Err(json!("only names of files"));
     }
+    Ok(name)
+}
+
+fn fixture(name: &str) -> Result<PathBuf, Value> {
     Ok(Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/dxf")
-        .join(name))
+        .join(simple(name)?))
 }
 
 fn serve(bridge: &Bridge, stream: TcpStream) -> Result<(), Box<dyn Error>> {

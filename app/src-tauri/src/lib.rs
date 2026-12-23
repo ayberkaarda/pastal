@@ -108,6 +108,11 @@ pub fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::apply_edit,
             commands::probe_placement,
             commands::validate_marker,
+            commands::prepare_output,
+            commands::get_output_page,
+            commands::export_marker,
+            commands::get_report,
+            commands::export_report,
         ])
 }
 

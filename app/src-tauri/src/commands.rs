@@ -3,11 +3,14 @@
 //! No command takes a path. Files are chosen in dialogs of this process or
 //! dropped on the window.
 
+use std::path::PathBuf;
+
 use pastal_project::{
     Edit,
     view::{
         CheckView, CheckpointView, Cloth, LayerUseName, MarkerShapes, MarkerView, OrderCard,
-        OrderView, PieceAnswer, Quantities, QuestionKind, Room, RulesView, ShapeView, UnitName,
+        OrderView, OutputFormat, OutputView, PageImage, PieceAnswer, Quantities, QuestionKind,
+        ReportFormat, ReportText, ReportView, Room, RulesView, ShapeView, SheetTexts, UnitName,
         ViolationView,
     },
 };
@@ -15,7 +18,7 @@ use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::{
-    desk::{Desk, ImportResult},
+    desk::{Desk, ImportResult, SavedFile},
     error::CommandError,
 };
 
@@ -224,4 +227,96 @@ pub fn probe_placement(
 #[tauri::command(async)]
 pub fn validate_marker(desk: Shared<'_>, marker: u32) -> Result<CheckView> {
     desk.with(|session| session.check(marker))
+}
+
+/// Makes the file of a marker for a printer or plotter.
+#[tauri::command(async)]
+pub fn prepare_output(
+    desk: Shared<'_>,
+    marker: u32,
+    format: OutputFormat,
+    texts: SheetTexts,
+) -> Result<OutputView> {
+    desk.prepare_output(marker, format, texts)
+}
+
+/// Draws a page of the prepared file.
+#[tauri::command(async)]
+pub fn get_output_page(desk: Shared<'_>, page: u32, scale: f32) -> Result<PageImage> {
+    desk.output_page(page, scale)
+}
+
+/// Asks for a place and saves the prepared file. Returns nothing if the user
+/// changed their mind.
+#[tauri::command(async)]
+pub fn export_marker<R: Runtime>(
+    app: AppHandle<R>,
+    desk: Shared<'_>,
+    name: &str,
+) -> Result<Option<SavedFile>> {
+    let extension = desk.output_extension()?;
+    let path = ask_where(&app, name, extension);
+    path.map(|path| desk.save_output(&path)).transpose()
+}
+
+/// The cloth report of the chosen plan.
+#[tauri::command(async)]
+pub fn get_report(desk: Shared<'_>) -> Result<ReportView> {
+    desk.with(|session| session.report())
+}
+
+/// Asks for a place and saves the report.
+#[tauri::command(async)]
+pub fn export_report<R: Runtime>(
+    app: AppHandle<R>,
+    desk: Shared<'_>,
+    name: &str,
+    report: ReportText,
+    format: ReportFormat,
+) -> Result<Option<SavedFile>> {
+    let extension = match format {
+        ReportFormat::Pdf => "pdf",
+        ReportFormat::Csv => "csv",
+    };
+    let path = ask_where(&app, name, extension);
+    path.map(|path| desk.save_report(&path, report, format))
+        .transpose()
+}
+
+/// Only a dialog of this process decides about the folder.
+fn ask_where<R: Runtime>(app: &AppHandle<R>, name: &str, extension: &str) -> Option<PathBuf> {
+    let chosen = app
+        .dialog()
+        .file()
+        .set_file_name(suggested_name(name, extension))
+        .add_filter(extension.to_uppercase(), &[extension])
+        .blocking_save_file();
+    chosen.and_then(|file| file.into_path().ok())
+}
+
+/// A file name without characters that Windows does not accept.
+fn suggested_name(name: &str, extension: &str) -> String {
+    let allowed = |c: char| {
+        if c.is_control() || r#"<>:"/\|?*"#.contains(c) {
+            '-'
+        } else {
+            c
+        }
+    };
+    let name: String = name.chars().take(100).map(allowed).collect();
+    let name = name.trim_matches([' ', '.']);
+    let name = if name.is_empty() { "pastal" } else { name };
+    format!("{name}.{extension}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::suggested_name;
+
+    #[test]
+    fn suggested_names_are_accepted_by_windows() {
+        assert_eq!(suggested_name("GM-214: M1/L2", "pdf"), "GM-214- M1-L2.pdf");
+        assert_eq!(suggested_name("..\\..", "csv"), "-.csv");
+        assert_eq!(suggested_name(" . ", "csv"), "pastal.csv");
+    }
 }

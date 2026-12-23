@@ -38,6 +38,10 @@ violations: number,
  */
 placed: number, 
 /**
+ * Files were made from all of these markers.
+ */
+exported: boolean, 
+/**
  * Milliseconds since 1970.
  */
 saved_at: number, 
