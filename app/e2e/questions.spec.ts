@@ -98,6 +98,7 @@ test('unknown layers are asked one after the other', async ({ app, page }) => {
   await expect(app.heading).toContainText('“42” katmanındaki');
   await page.getByRole('radio', { name: 'İç kesim' }).check();
   await page.getByRole('button', { name: 'Katmanı onayla' }).click();
+  await expect(app.heading).toContainText('“KALEM” katmanındaki');
   await page.getByRole('radio', { name: 'Yok say' }).check();
   await page.getByRole('button', { name: 'Katmanı onayla' }).click();
   await expect(page.getByText('2 çizgi: İç kesim.')).toBeVisible();
