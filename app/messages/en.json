@@ -1,6 +1,1003 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "local_files_note": "Your files stay on this computer. No internet needed.",
+  "language": "Language",
+  "home": "PASTAL, back to the start",
+  "steps": "Steps",
+  "dismiss": "Dismiss",
+  "cancel": "Cancel",
+  "change": "Change",
+  "stop": "Stop",
+  "stopping": "Stopping…",
+  "try_again": "Try again",
+  "total": "Total",
+  "one_less": "one less",
+  "one_more": "one more",
   "orders_heading": "Recent orders",
-  "orders_empty": "No orders yet."
+  "orders_empty": "No orders yet.",
+  "new_order": "New order",
+  "drop_here": "Drop a DXF file here or choose one. AAMA and ASTM patterns can be read.",
+  "drop_now": "Let go and it will be read.",
+  "drop_here_order": "Drop the file to start a new order. This one is saved and closed.",
+  "start_failed": "That did not work",
+  "reading_file": "Reading…",
+  "open_dxf": "Open DXF",
+  "column_order": "Order",
+  "column_garments": "Garments",
+  "column_status": "Status",
+  "column_date": "Date",
+  "card_patterns": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Patterns: {count} decision open",
+        "countPlural=other": "Patterns: {count} decisions open"
+      }
+    }
+  ],
+  "card_cloth": "Cloth to be entered",
+  "card_plan": "Cut plan to be made",
+  "card_marker": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} violation in the marker",
+        "countPlural=other": "{count} violations in the marker"
+      }
+    }
+  ],
+  "card_ready": "Marker is valid",
+  "card_broken": "This file cannot be opened",
+  "recovery_title": "The program closed, your work is still here",
+  "recovery_text": "{name}. Last saved automatically: {time}.",
+  "recovery_marker": "All {placed} pieces kept their place, the marker is valid.",
+  "recovery_marker_broken": [
+    {
+      "declarations": [
+        "input placed",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "All {placed} pieces kept their place, the marker has {count} violation.",
+        "countPlural=other": "All {placed} pieces kept their place, the marker has {count} violations."
+      }
+    }
+  ],
+  "recovery_decisions": "All your answers were kept.",
+  "recovery_continue": "Continue from {time}",
+  "recovery_back": "Go back to {time}",
+  "recovery_older": "Older versions",
+  "recovery_picture": "Small picture of the last marker",
+  "blocked_title": "The orders could not be read",
+  "already_open_title": "PASTAL is already open",
+  "already_open_text": "Only one window can write to the orders at a time. Continue in the other window, or close it and try again.",
+  "order_name": "Name of the order",
+  "order_rename": "Rename",
+  "saved_at": "Saved: {time}",
+  "saved_always": "Saved automatically",
+  "save_failed": "The last change could not be saved",
+  "save_failed_text": "Your work is still on the screen. You can go on, saving will be tried again.",
+  "save_now": "Save now",
+  "action_failed": "This could not be done",
+  "step_patterns": "Patterns",
+  "step_cloth": "Cloth",
+  "step_plan": "Cut plan",
+  "step_marker": "Marker",
+  "tab_reading": "Being read",
+  "tab_open": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} decision open",
+        "countPlural=other": "{count} decisions open"
+      }
+    }
+  ],
+  "tab_pieces": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} piece",
+        "countPlural=other": "{count} pieces"
+      }
+    }
+  ],
+  "tab_after_patterns": "After the patterns",
+  "tab_after_plan": "After the plan",
+  "tab_cloth": "Usable width {width}",
+  "tab_next": "Up next",
+  "tab_planning": "Being planned",
+  "tab_plan": [
+    {
+      "declarations": [
+        "input lays",
+        "input plies",
+        "local laysPlural = lays: plural",
+        "local pliesPlural = plies: plural"
+      ],
+      "selectors": [
+        "laysPlural",
+        "pliesPlural"
+      ],
+      "match": {
+        "laysPlural=one, pliesPlural=one": "{lays} lay, {plies} ply",
+        "laysPlural=one, pliesPlural=other": "{lays} lay, {plies} plies",
+        "laysPlural=other, pliesPlural=one": "{lays} lays, {plies} ply",
+        "laysPlural=other, pliesPlural=other": "{lays} lays, {plies} plies"
+      }
+    }
+  ],
+  "tab_outdated": "Needs a new plan",
+  "tab_marker_searching": "Searching, {time} left",
+  "tab_marker_broken": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} marker has violations",
+        "countPlural=other": "{count} markers have violations"
+      }
+    }
+  ],
+  "tab_marker_valid": "{valid} / {all} valid",
+  "question_number": "Decision {number} of {count}.",
+  "question_first": "First decision.",
+  "question_back": "Previous decision",
+  "decisions": "Decisions",
+  "step_now": "now",
+  "step_later": "later",
+  "step_answered": "answered",
+  "scope_legend": "For which sizes?",
+  "no_size": "no size",
+  "leave_out": "Leave this piece out",
+  "unit_millimetre": "Millimetres",
+  "unit_centimetre": "Centimetres",
+  "unit_inch": "Inches",
+  "unit_missing": "The file does not name its unit.",
+  "unit_contradiction": "The file names two different units.",
+  "unit_implausible": "With the unit in the file, the pieces make no sense.",
+  "unit_chosen": "The unit you chose.",
+  "unit_title": "How long is {piece}?",
+  "unit_intro": "The grey band is the width of a 150 cm cloth at the same scale. Your choice applies to all pieces.",
+  "unit_intro_box": "The rectangle is the length and width of the block {piece}. The grey band is the width of a 150 cm cloth at the same scale. Your choice applies to all pieces.",
+  "unit_confirm": "{unit}, next",
+  "unit_choose": "Choose a length",
+  "unit_legend": "Length",
+  "unit_note": "You can change this later in the reading summary.",
+  "grain_reason": "The file has no grain line.",
+  "grain_title": "{piece}: which way does the grain run?",
+  "grain_intro": "A wrong direction makes the sewn piece twist. The dashed line shows the direction you choose.",
+  "grain_intro_siblings": "A wrong direction makes the sewn piece twist. The dashed line shows the direction you choose, the thin outlines are {sizes}.",
+  "grain_legend": "Direction of the grain",
+  "grain_along": "Along the piece",
+  "grain_along_text": "The line follows the longer side.",
+  "grain_across": "Across the piece",
+  "grain_across_text": "The line crosses the longer side.",
+  "grain_drawn": "I will draw the line",
+  "grain_drawn_text": "You pick two points on the piece.",
+  "grain_pick": "Click both ends of the line",
+  "grain_angle": "Angle",
+  "grain_angle_hint": "You can also type the angle instead of clicking.",
+  "grain_angle_is": "The line is at {angle}.",
+  "grain_confirm": "Confirm direction",
+  "grain_picture": "{piece} and the chosen grain direction",
+  "gap_reason": "The cut line is not closed.",
+  "gap_title": "{piece}: close a gap of {gap}?",
+  "gap_intro": "The two ends of the line do not meet. Closing it adds a straight line between them; nothing else changes.",
+  "gap_confirm": "Close with a straight line",
+  "gap_picture": "{piece}: where the gap of {gap} is, enlarged",
+  "quantity_reason": "The file does not say how many.",
+  "quantity_title": "{piece}: how many per garment?",
+  "quantity_intro": "A piece with a right and a left side is cut once as drawn and once mirrored.",
+  "quantity_drawn": "As drawn",
+  "quantity_mirrored": "Mirrored",
+  "quantity_total": "{count} per garment in total.",
+  "quantity_confirm": "{count} per garment",
+  "layer_reason": "The file has a layer outside the standard.",
+  "layer_title": "What are the lines on layer “{name}” for?",
+  "layer_intro": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "There is {count} line on this layer. Your choice applies to all pieces.",
+        "countPlural=other": "There are {count} lines on this layer. Your choice applies to all pieces."
+      }
+    }
+  ],
+  "layer_legend": "Use of the layer",
+  "layer_marks": "Marking lines",
+  "layer_marks_text": "Shown on the piece, not cut.",
+  "layer_cutouts": "Cut-outs",
+  "layer_cutouts_text": "Cut out of the inside of the piece.",
+  "layer_ignore": "Ignore",
+  "layer_ignore_text": "Not shown on the marker at all.",
+  "layer_confirm": "Confirm layer",
+  "decision_unit": "Unit",
+  "decision_layer": "Layer {name}",
+  "decision_open": "Not decided yet.",
+  "decided_unit": "{unit} chosen.",
+  "decided_layer": [
+    {
+      "declarations": [
+        "input count",
+        "input use",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} line: {use}.",
+        "countPlural=other": "{count} lines: {use}."
+      }
+    }
+  ],
+  "decided_grain": "Grain direction set to {angle}.",
+  "decided_gap": "A gap of {gap} was closed with a straight line.",
+  "decided_quantity": "{copies} per garment.",
+  "decided_leave_out": "Left out of the marker.",
+  "copies_pair": "1 + 1 mirrored",
+  "copies_pairs": "{count} + {count} mirrored",
+  "copies_mirrored": "{count} mirrored",
+  "copies_uneven": "{drawn} + {mirrored} mirrored",
+  "summary_title": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} piece ready",
+        "countPlural=other": "{count} pieces ready"
+      }
+    }
+  ],
+  "summary_title_outside": [
+    {
+      "declarations": [
+        "input count",
+        "input outside",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} piece ready, {outside} left out",
+        "countPlural=other": "{count} pieces ready, {outside} left out"
+      }
+    }
+  ],
+  "summary_note": "Lengths do not include shrinkage.",
+  "column_piece": "Pattern",
+  "column_name": "Name",
+  "column_copies": "Per garment",
+  "column_extent": "Length × width, cm",
+  "column_extent_of": "{size} length × width, cm",
+  "column_rules": "Rules",
+  "column_change": "Action",
+  "rule_grain": "On the grain",
+  "rule_quarter": "Also across the grain",
+  "rule_tilt": "up to {angle}° tilted",
+  "rule_matched": "matched to the pattern",
+  "rule_flaws": "may lie on flaws",
+  "piece_open": "Adjust",
+  "piece_close": "Close",
+  "piece_not_cut": "Not cut",
+  "piece_rules": "Rules for {name}",
+  "piece_included": "Goes on the marker",
+  "piece_quarter": "May also lie across the grain",
+  "piece_matched": "Matched to stripes and checks",
+  "piece_flaws": "May lie on a flaw of the cloth",
+  "piece_tilt": "Largest tilt",
+  "piece_tilt_hint": "Between 0° and 45°",
+  "reading_title": "What was read, what was changed",
+  "reading_fine": "Fine",
+  "reading_decided": "By your answer",
+  "reading_outside": "Left out",
+  "reading_clean": "The file was read without problems",
+  "reading_clean_text": "Nothing was assumed, repaired or left out.",
+  "list_notes": "Show list",
+  "not_cut": "{name} is not cut",
+  "not_cut_text": "Left out of the marker. “Adjust” brings it back.",
+  "not_cut_material": "Its material is {material}, so it is not on this marker. “Adjust” brings it in.",
+  "left_out": "{block} was left out",
+  "go_to_cloth": "Go to the cloth",
+  "cloth_title": "What does this cloth allow?",
+  "cloth_intro": "Click on a flaw in the cloth and no piece will lie there.",
+  "cloth_intro_flaws": "The yellow places are flaws, no piece will lie there.",
+  "cloth_picture": "Drawing of the cloth, usable width {width}, marked flaws: {count}",
+  "cloth_summary": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} piece per garment.",
+        "countPlural=other": "{count} pieces per garment."
+      }
+    }
+  ],
+  "directions_one": "All of them face the same way.",
+  "directions_two": "Pieces may face either way.",
+  "go_to_plan": "Go to the cut plan",
+  "width_title": "Width",
+  "width_full": "Full width",
+  "width_tube": "Width of the flat tube",
+  "width_usable": "Usable width",
+  "width_note": "Leaves a margin of {margin} on each side.",
+  "nap_title": "Nap",
+  "nap_none": "No nap",
+  "nap_one_way": "One way",
+  "nap_per_garment": "One way per garment",
+  "nap_none_text": "Lies at 0°.\n180° is fine too: no nap.",
+  "nap_one_way_text": "The nap runs this way.\nAll pieces lie at 0°.",
+  "nap_per_garment_text": "The pieces of one garment\nface the same way.",
+  "pattern_title": "Stripes and checks",
+  "pattern_plain": "Plain",
+  "pattern_striped": "Striped",
+  "pattern_checks": "Checked",
+  "pattern_plain_note": "Nothing to match on plain cloth.",
+  "stripes_direction": "Direction of the stripes",
+  "stripes_lengthwise": "Lengthwise",
+  "stripes_crosswise": "Crosswise",
+  "repeat_x": "Repeat along",
+  "repeat_y": "Repeat across",
+  "shrinkage_title": "Shrinkage",
+  "shrinkage_length": "Along",
+  "shrinkage_width": "Across",
+  "shrinkage_text": "Dotted line inside: the size\nbefore shrinkage was added.",
+  "no_flaws_text": "No flaws are marked.",
+  "spreading_title": "Spreading",
+  "spreading_face_up": "Face up",
+  "spreading_face_to_face": "Face to face",
+  "spreading_face_up_note": "Face up, right and left pieces are cut separately.",
+  "spreading_face_to_face_note": "Face to face, right and left pieces come out together.",
+  "spreading_tube_note": "A tube always lies face to face.",
+  "form_title": "Form of the cloth",
+  "form_open": "Open width",
+  "form_tubular": "Tubular",
+  "gap_field": "Gap between pieces",
+  "flaws_none": "No flaws",
+  "flaws_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} flaw marked",
+        "countPlural=other": "{count} flaws marked"
+      }
+    }
+  ],
+  "flaw_text": "At {at} cm, {length} × {width} cm",
+  "flaw_edit": "Place and size of flaw {number}",
+  "flaw_remove": "Remove flaw {number}",
+  "flaw_add": "Mark a flaw",
+  "flaw_x": "From the start",
+  "flaw_y": "From the lower edge",
+  "flaw_length": "Length",
+  "flaw_width": "Width",
+  "ordered_garments": "Ordered",
+  "colour_new": "Colour {number}",
+  "colour_name": "Name of colour {number}",
+  "colour_add": "Add a colour",
+  "colour_remove": "Remove {name}",
+  "colour_empty": "Every colour needs a name.",
+  "colour_twice": "“{name}” is there twice.",
+  "quantity_of": "{colour}, size {size}, ordered",
+  "quantity_of_colour": "{colour}, ordered",
+  "quantity_not_a_count": "Quantities have to be whole numbers.",
+  "surplus": "{count} extra",
+  "shortage": "{count} missing",
+  "plan_title": [
+    {
+      "declarations": [
+        "input garments",
+        "input lays",
+        "local laysPlural = lays: plural"
+      ],
+      "selectors": [
+        "laysPlural"
+      ],
+      "match": {
+        "laysPlural=one": "{garments} garments, cut in {lays} lay",
+        "laysPlural=other": "{garments} garments, cut in {lays} lays"
+      }
+    }
+  ],
+  "plan_title_ordered": [
+    {
+      "declarations": [
+        "input garments",
+        "local garmentsPlural = garments: plural"
+      ],
+      "selectors": [
+        "garmentsPlural"
+      ],
+      "match": {
+        "garmentsPlural=one": "How should {garments} garment be cut?",
+        "garmentsPlural=other": "How should {garments} garments be cut?"
+      }
+    }
+  ],
+  "plan_title_empty": "How many garments are to be cut?",
+  "plan_intro": "A plus marks garments beyond the order: {extra} in total. Per size, up to {over} more and {under} fewer are allowed.",
+  "plan_intro_empty": "Enter them by size and colour. You can also paste from a spreadsheet.",
+  "plan_needs_quantities": "Enter at least one quantity first.",
+  "plan_make": "Make the plan",
+  "plan_again": "Plan again",
+  "plan_stopped": "Planning was stopped. Nothing was changed.",
+  "plan_outdated": "This plan is out of date: patterns, cloth, quantities or limits were changed since.",
+  "plan_aside": "Plan and limits",
+  "planning": "Planning",
+  "planning_tried": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} size ratio tried.",
+        "countPlural=other": "{count} size ratios tried."
+      }
+    }
+  ],
+  "plan_question": "Which plan shall we cut?",
+  "plan_only": "The only plan",
+  "plan_least_cloth": "Least cloth",
+  "plan_fewest_lays": "Fewest lays",
+  "plan_lowest": "Lowest lays",
+  "plan_between": "In between",
+  "plan_less_cloth": "{length} less cloth",
+  "plan_more_cloth": "{length} more cloth",
+  "plan_more_lays": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} more lay",
+        "countPlural=other": "{count} more lays"
+      }
+    }
+  ],
+  "plan_fewer_lays": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} fewer lay",
+        "countPlural=other": "{count} fewer lays"
+      }
+    }
+  ],
+  "plan_highest": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Highest lay {count} ply",
+        "countPlural=other": "Highest lay {count} plies"
+      }
+    }
+  ],
+  "figure_cloth": "Cloth",
+  "figure_cut": "Cut",
+  "pieces_unit": "pcs",
+  "proof_all_ratios": "Every size ratio within the limits was considered.",
+  "proof_some_ratios": "Not all size ratios were considered, only the promising ones.",
+  "proof_nested": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} marker was actually laid out.",
+        "countPlural=other": "{count} markers were actually laid out."
+      }
+    }
+  ],
+  "proof_proven": "With these marker lengths, no better plan exists; this is proven.",
+  "proof_not_proven": "A better plan may exist; this is not proven.",
+  "room_title": "Cutting room limits",
+  "room_text": "table {length}, at most {plies} plies, end loss {loss} per ply.",
+  "room_length": "Longest marker",
+  "room_plies": "Most plies",
+  "room_garments": "Garments per marker",
+  "room_over": "Allowed extra",
+  "room_under": "Allowed shortage",
+  "room_end_loss": "End loss per ply",
+  "room_lay_cost": "Cost of one lay",
+  "room_lay_cost_hint": "Cloth you would give up to save one lay.",
+  "go_to_marker": "Go to the marker",
+  "lay_number": "Lay {number}",
+  "lay_length": "Length {length}",
+  "lay_efficiency": "Efficiency {share}",
+  "lay_cloth": "{length} of cloth",
+  "lay_too_long": "Longer than the table",
+  "lay_violations": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} violation",
+        "countPlural=other": "{count} violations"
+      }
+    }
+  ],
+  "lay_picture": "Lay {number}, marker of {length}",
+  "lay_no_picture": "This marker does not fit the patterns any more.",
+  "lay_plies": "Plies by colour",
+  "plies": "plies",
+  "ratio_garments": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} garment",
+        "countPlural=other": "{count} garments"
+      }
+    }
+  ],
+  "marker_title": "Marker {number}: {ratio}",
+  "marker_shrinking": "Marker {number} is getting shorter",
+  "marker_picture": [
+    {
+      "declarations": [
+        "input count",
+        "input length",
+        "input share",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Marker: {count} piece, length {length}, efficiency {share}",
+        "countPlural=other": "Marker: {count} pieces, length {length}, efficiency {share}"
+      }
+    }
+  ],
+  "marker_drawing": "Marker, length {length}",
+  "marker_counts": [
+    {
+      "declarations": [
+        "input pieces",
+        "input plies",
+        "local piecesPlural = pieces: plural",
+        "local pliesPlural = plies: plural"
+      ],
+      "selectors": [
+        "piecesPlural",
+        "pliesPlural"
+      ],
+      "match": {
+        "piecesPlural=one, pliesPlural=one": "{pieces} piece, {plies} ply",
+        "piecesPlural=one, pliesPlural=other": "{pieces} piece, {plies} plies",
+        "piecesPlural=other, pliesPlural=one": "{pieces} pieces, {plies} ply",
+        "piecesPlural=other, pliesPlural=other": "{pieces} pieces, {plies} plies"
+      }
+    }
+  ],
+  "marker_locked": "{count} locked",
+  "marker_choose": "Choose a marker",
+  "marker_number": "Marker {number}",
+  "marker_broken_short": "has violations",
+  "marker_unavailable": "There is no marker to show",
+  "figure_efficiency": "Efficiency",
+  "figure_length": "Length",
+  "figure_remaining": "Time left",
+  "minutes_unit": "min",
+  "zoom_in": "Zoom in",
+  "zoom_out": "Zoom out",
+  "zoom_whole": "Show all or go back to close",
+  "canvas_scroll": "Scroll along the marker",
+  "canvas_help": "Plus and minus zoom, F shows everything, Page Up and Page Down scroll.",
+  "canvas_help_edit": "Enter chooses the first piece, Tab goes to the next, Escape lets go. Arrows move by 1 millimetre, with Shift by 0.1, with Ctrl until the piece touches something. R turns, L locks, 0 straightens, Backspace puts back. Ctrl Z undoes, Ctrl Y repeats. Plus, minus and F change the view.",
+  "saved_band": "{length} shorter than at the start",
+  "curve_title": "Length, cm",
+  "curve_label": "The length went from {from} to {to}.",
+  "curve_empty": "No marker found yet.",
+  "improvements_title": "Latest improvements",
+  "improvements_none": "Not shorter yet.",
+  "search_title": "You can take it at any time",
+  "search_text": "When you stop, the shortest marker is checked against all six rules and kept.",
+  "search_not_repeatable": "A timed search cannot be repeated exactly.",
+  "stop_and_take": "Stop and take this marker",
+  "stop_and_edit": "Stop and edit by hand",
+  "duration_title": "Duration of the search",
+  "duration_seconds": "{count} s",
+  "duration_minutes": "{count} min",
+  "search_start": "Start the search",
+  "search_again": "Search again",
+  "search_again_title": "Search around it",
+  "search_again_locked": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} locked piece stays in place, the others are laid out again.",
+        "countPlural=other": "{count} locked pieces stay in place, the others are laid out again."
+      }
+    }
+  ],
+  "search_again_free": "Pieces that you lock stay in place. None are locked now.",
+  "search_saved": "The search made the marker {length} shorter.",
+  "search_nothing": "The search found nothing shorter.",
+  "run_by_hand": "This marker was edited by hand.",
+  "run_timed": "Found in {time}. A timed search cannot be repeated exactly; this marker is kept in the file.",
+  "run_repeatable": "Made while planning; the same input gives the same marker (seed {seed}).",
+  "shorten_title": "Could it be shorter?",
+  "edit_by_hand": "Edit by hand",
+  "valid_checking": "Checking the rules",
+  "valid_title": "6 rules checked, all 6 are met",
+  "valid_inside": "Inside the cloth",
+  "valid_inside_text": "At least {lower} from the lower and {upper} from the upper edge.",
+  "valid_gap": "Enough space",
+  "valid_gap_text": "Narrowest place {gap}, limit {min}.",
+  "valid_gap_far": "No two pieces are close to each other.",
+  "valid_grain": "On the grain",
+  "valid_grain_exact": "No piece is tilted.",
+  "valid_grain_text": "Largest tilt {angle}.",
+  "valid_count": "All pieces are there",
+  "valid_count_text": "{needed} needed, {placed} placed.",
+  "valid_pattern": "Pattern is matched",
+  "valid_pattern_text": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} piece meets the pattern at the same place.",
+        "countPlural=other": "{count} pieces meet the pattern at the same place."
+      }
+    }
+  ],
+  "valid_pattern_plain": "No piece has to be matched.",
+  "valid_flaws": "Clear of flaws",
+  "valid_flaws_text": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "No piece lies on the {count} marked flaw.",
+        "countPlural=other": "No piece lies on the {count} marked flaws."
+      }
+    }
+  ],
+  "valid_flaws_none": "No flaws are marked on this cloth.",
+  "piece_panel": "Chosen piece",
+  "piece_choose": "Choose a piece",
+  "piece_none": "No piece chosen",
+  "piece_hint": "Click, press Enter or use the list.",
+  "piece_wrong": "violation",
+  "piece_locked": "locked",
+  "piece_angle": "Angle",
+  "piece_at": "{piece}: x {x}, y {y}",
+  "piece_fine": "No violations",
+  "mirrored_side": "mirrored",
+  "size_name": "size {size}",
+  "directions_allowed": "Allowed directions: {list}.",
+  "move_left": "Move left",
+  "move_right": "Move right",
+  "move_up": "Move up",
+  "move_down": "Move down",
+  "move_help": "Arrows 1 mm, with Shift 0.1 mm, with Ctrl until it touches.",
+  "turn_next": "Turn",
+  "turn_refused": "This piece has only one allowed direction.",
+  "straighten": "Turn to {angle}",
+  "straighten_short": "Straighten",
+  "lock": "Lock",
+  "unlock": "Unlock",
+  "undo": "Undo",
+  "redo": "Redo",
+  "put_back": "Put it back",
+  "no_violations": "No violations",
+  "no_violations_text": "All rules are met. They are checked again after every move.",
+  "edit_done": "Finish editing",
+  "violations_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} violation",
+        "countPlural=other": "{count} violations"
+      }
+    }
+  ],
+  "violation_previous": "Previous violation",
+  "violation_next": "Next violation",
+  "violation_orientation": "grain",
+  "violation_orientation_detail": "tilted, limit {max}",
+  "violation_outside": "off the cloth",
+  "violation_outside_detail": "beyond {edge}",
+  "violation_overlap": "overlap",
+  "violation_overlap_detail": "shared with {piece}",
+  "violation_gap": "too close",
+  "violation_gap_detail": "of space, at least {min} needed. Neighbour: {piece}",
+  "violation_stripe": "pattern not matched",
+  "violation_stripe_detail": "off (along {along}, across {across})",
+  "violation_flaw": "on a flaw",
+  "violation_flaw_detail": "Lies on marked flaw {number}.",
+  "violation_missing": "missing piece",
+  "violation_missing_detail": "This piece is not on the marker.",
+  "violation_mixed_direction": "mixed directions",
+  "violation_mixed_direction_detail": "Faces another way than the rest of its garment.",
+  "violation_wrong_side": "wrong side",
+  "violation_wrong_side_detail": "The piece lies mirrored, which is not allowed.",
+  "violation_unmeasurable": "too far away",
+  "violation_unmeasurable_detail": "The piece is too far away to be measured.",
+  "violation_unexpected": "unexpected piece",
+  "violation_unexpected_detail": "This piece does not belong to the order.",
+  "violation_repeated": "placed twice",
+  "violation_repeated_detail": "This copy is on the marker already.",
+  "edge_start": "the start",
+  "edge_end": "the end",
+  "edge_lower": "the lower edge",
+  "edge_upper": "the upper edge",
+  "field_not_a_count": "Enter a whole number.",
+  "field_not_a_number": "Enter a number, for example 12.5.",
+  "field_refused": "This value was not accepted.",
+  "error_import_not_dxf": "This is not a DXF file.",
+  "error_import_binary": "This is a binary DXF. Export it again as a text (ASCII) DXF.",
+  "error_import_dwg": "This is a DWG file. Export it as DXF.",
+  "error_import_bad_group_code": "The file is damaged at line {line}.",
+  "error_import_too_large": "The file is too large to be read.",
+  "error_import_no_pieces": "The file has no usable pieces.",
+  "error_input_range": "Has to be between {min} and {max}.",
+  "error_answer_does_not_fit": "This answer does not fit the question.",
+  "error_open_questions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} decision about the patterns is still open.",
+        "countPlural=other": "{count} decisions about the patterns are still open."
+      }
+    }
+  ],
+  "error_unknown_item": "This item does not exist any more.",
+  "error_changed_meanwhile": "The order was changed while the job ran. Its result was not used and nothing was lost. You can start it again.",
+  "error_plan_outdated": "The plan is out of date. Make the cut plan again first.",
+  "error_piece_locked": "This piece is locked. Unlock it first.",
+  "error_order_shrinkage": "The shrinkage is out of range.",
+  "error_order_outline": "{piece} cannot be used once shrinkage is added.",
+  "error_order_unknown_size": "There are no pieces in size {size}.",
+  "error_order_unpaired": "{piece} cannot be cut face to face without waste: it is not needed equally often on both sides.",
+  "error_order_odd_count": "{piece} comes in pairs face to face, so size {size} needs an even number of garments.",
+  "error_order_too_large": "This marker has too many pieces.",
+  "error_order_contradiction": "The rules of the patterns and the cloth contradict each other.",
+  "error_nest_empty": "There are no pieces to place.",
+  "error_nest_does_not_fit": "{piece} is wider than the cloth in every allowed direction.",
+  "error_nest_no_common_direction": "The pieces of one garment cannot all face the same way.",
+  "error_nest_no_match": "{piece} cannot meet the pattern within this width.",
+  "error_nest_locked": "A locked piece breaks a rule. Correct it or unlock it.",
+  "error_nest_shape": "A piece is too thin for the search.",
+  "error_cancelled": "Stopped before a complete marker was found. The previous one is unchanged.",
+  "error_nest_invalid": "The result did not pass the check and was not used.",
+  "error_plan_empty": "No quantities were entered.",
+  "error_plan_limits": "The cutting room limits contradict each other.",
+  "error_plan_table_too_short": "Not even one garment of size {size} fits on the table.",
+  "error_plan_impossible": "The quantities cannot be cut within these limits. Allow more extra or missing garments.",
+  "error_plan_model": "The plan could not be calculated.",
+  "error_outline": "The outline of a piece cannot be used.",
+  "error_file_newer": "This file was written by a newer version of PASTAL (format {found}).",
+  "error_file_not_a_project": "This is not a PASTAL order.",
+  "error_file_damaged": "The file is damaged: {reason}",
+  "error_file_io": "The file could not be read or written: {reason}",
+  "error_already_open": "These orders are open in another window.",
+  "error_no_order": "No order is open.",
+  "error_job_running": "A job is running. Wait for it or stop it.",
+  "error_unexpected": "Something unexpected happened: {reason}",
+  "note_line": "line {line}",
+  "note_truncated_title": "The file ends early",
+  "note_truncated": "The end of the file is missing; everything before it was read.",
+  "note_unknown_code_page_title": "Unknown text encoding",
+  "note_unknown_code_page": "“{name}” is not known, names may contain wrong letters.",
+  "note_assumed_code_page_title": "Text encoding was assumed",
+  "note_assumed_code_page": "The file does not name its encoding, names may contain wrong letters.",
+  "note_unknown_section_title": "Unknown section skipped",
+  "note_unknown_section": "The section “{name}” was not read.",
+  "note_grading_not_applied_title": "Grading was not applied",
+  "note_grading_not_applied": "The grading table “{name}” was not used; sizes were taken as drawn.",
+  "note_outside_pieces_title": "Lines outside the pieces",
+  "note_outside_pieces": [
+    {
+      "declarations": [
+        "input count",
+        "input layer",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} element on layer {layer} belongs to no piece.",
+        "countPlural=other": "{count} elements on layer {layer} belong to no piece."
+      }
+    }
+  ],
+  "note_missing_block_title": "Missing block",
+  "note_missing_block": "“{name}” is used but not in the file.",
+  "note_scaled_placement_title": "Scaled placement",
+  "note_scaled_placement": "The block was placed enlarged or reduced; check its size.",
+  "note_unknown_layer_title": "Layer outside the standard",
+  "note_unknown_layer": [
+    {
+      "declarations": [
+        "input count",
+        "input layer",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} element on layer {layer}.",
+        "countPlural=other": "{count} elements on layer {layer}."
+      }
+    }
+  ],
+  "note_element_skipped_title": "Unreadable element skipped",
+  "note_element_skipped": "{entity} on layer {layer} was skipped: {reason}.",
+  "note_meaningless_title": "Element without a meaning",
+  "note_meaningless": "{entity} on layer {layer} has no meaning there and was skipped.",
+  "note_missing_name_title": "No name",
+  "note_missing_name": "The piece has no name, its block name was used.",
+  "note_missing_size_title": "No size",
+  "note_missing_size": "No size is given; the piece is used for every size.",
+  "note_missing_quantity_title": "No quantity",
+  "note_missing_quantity": "The file does not say how many are needed per garment.",
+  "note_bad_quantity_title": "Unreadable quantity",
+  "note_bad_quantity": "“{text}” is not a quantity.",
+  "note_repeated_text_title": "The same entry twice",
+  "note_repeated_text": "{key} is given again; “{ignored}” was ignored.",
+  "note_duplicate_piece_title": "The same piece twice",
+  "note_duplicate_piece": "There is another piece with the same name and size.",
+  "note_missing_grain_title": "No grain line",
+  "note_missing_grain": "You were asked for the direction.",
+  "note_several_grain_lines_title": "Several grain lines",
+  "note_several_grain_lines": "There are {count}, the first one was used.",
+  "note_gap_closed_title": "Gap closed",
+  "note_gap_closed": "A gap of {gap} mm was closed with a straight line.",
+  "note_repeated_points_title": "Repeated points removed",
+  "note_repeated_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point was removed, no length changed.",
+        "countPlural=other": "{count} points were removed, no length changed."
+      }
+    }
+  ],
+  "note_notch_off_outline_title": "Notch away from the outline",
+  "note_notch_off_outline": "The notch is {distance} mm away from the cut line.",
+  "note_unfolded_title": "Folded piece opened",
+  "note_unfolded": "A piece drawn as a half was opened at its mirror line.",
+  "entity_bad_number": "a number cannot be read",
+  "entity_missing_value": "a value is missing",
+  "entity_unsupported": "this kind of element is not read",
+  "entity_not_flat": "it is not flat",
+  "entity_bad_curve": "its curve cannot be calculated",
+  "reject_incomplete": "The file ends inside this piece.",
+  "reject_no_outline": "It has no cut line.",
+  "reject_damaged_outline": "A part of its cut line cannot be read.",
+  "reject_open_outline": "Its cut line is not closed.",
+  "reject_extra_lines": "There is more than one line on the cut layer.",
+  "reject_crossing_outline": "Its cut line crosses itself.",
+  "reject_mirror_line": "Its mirror line is not on the cut line.",
+  "reject_nested_block": "It contains other blocks.",
+  "reject_too_complex": "It has too many points or elements."
 }
