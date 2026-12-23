@@ -13,7 +13,6 @@ workspace = true
 [dependencies]
 jagua-rs.workspace = true
 pastal-geom.workspace = true
-pastal-model.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 rayon.workspace = true
@@ -22,3 +21,7 @@ thiserror.workspace = true
 [dev-dependencies]
 criterion.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "solve"
+harness = false

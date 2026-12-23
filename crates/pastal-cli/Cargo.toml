@@ -11,9 +11,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+pastal-geom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
 pastal-io.workspace = true
 pastal-model.workspace = true
-pastal-planner.workspace = true
 pastal-solver.workspace = true
-pastal-store.workspace = true
-tracing.workspace = true

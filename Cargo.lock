@@ -2965,12 +2965,13 @@ dependencies = [
 name = "pastal-cli"
 version = "0.1.0"
 dependencies = [
+ "pastal-geom",
  "pastal-io",
  "pastal-model",
- "pastal-planner",
  "pastal-solver",
- "pastal-store",
- "tracing",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -3025,7 +3026,6 @@ dependencies = [
  "criterion",
  "jagua-rs",
  "pastal-geom",
- "pastal-model",
  "proptest",
  "rand",
  "rand_chacha",

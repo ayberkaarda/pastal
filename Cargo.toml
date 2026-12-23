@@ -54,3 +54,11 @@ panic = "warn"
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# The collision engine is too slow for the tests without optimisation. Its
+# internal checks stay on.
+[profile.dev.package.jagua-rs]
+opt-level = 3
+
+[profile.dev.package.pastal-solver]
+opt-level = 2
