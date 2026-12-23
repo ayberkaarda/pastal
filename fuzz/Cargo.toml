@@ -11,10 +11,18 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "=0.4.13"
 pastal-io = { path = "../crates/pastal-io" }
+pastal-project = { path = "../crates/pastal-project" }
 
 [[bin]]
 name = "dxf"
 path = "fuzz_targets/dxf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "project"
+path = "fuzz_targets/project.rs"
 test = false
 doc = false
 bench = false
