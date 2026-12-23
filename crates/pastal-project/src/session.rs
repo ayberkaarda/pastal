@@ -4,11 +4,11 @@ use std::{collections::BTreeMap, time::Duration};
 
 use pastal_geom::{
     Outline, Point, Um,
-    validator::{Flaw, MarkerSpec, Rules, ValidMarker, smallest_gap, validate},
+    validator::{Flaw, MarkerSpec, PieceId, Rules, ValidMarker, smallest_gap, validate},
 };
 use pastal_model::{
-    Answer, CuttingRoom, Fabric, LayMarker, LayerUse, OrderLine, Plan, PlanSet, Project,
-    ProjectPiece, Question, Ratio, Shrinkage, StylePiece, Unit,
+    Answer, CuttingRoom, Fabric, LayMarker, LayerUse, OrderLine, PatternPiece, Plan, PlanSet,
+    Project, ProjectPiece, Question, Ratio, Shrinkage, StylePiece, Unit,
 };
 use pastal_solver::{Budget, Options, Start};
 use pastal_store::{Overview, Store};
@@ -23,7 +23,7 @@ use crate::{
         MarkerPiece, MarkerShapes, MarkerView, NoteView, OrderCard, OrderView, PieceView, PlanView,
         PlansView, Quantities, QuestionKind, QuestionView, Room, RulesView, RunView, ShapeView,
         SizeCount, Stage, UnitQuestionView, ViolationView, from_mm, length, number, percent,
-        placements, point,
+        placements, point, whole,
     },
 };
 
@@ -48,6 +48,8 @@ pub struct Session {
     /// Counts the changes.
     revision: u64,
     saved: u64,
+    /// Something changed that does not matter to running jobs.
+    touched: bool,
     /// The markers that were looked at, by their number.
     editors: BTreeMap<usize, Editor>,
     /// The patterns or the cloth changed, so all markers have to be judged
@@ -66,6 +68,7 @@ impl Session {
             store,
             revision: 0,
             saved: 0,
+            touched: false,
             editors: BTreeMap::new(),
             judge_again: false,
             drawings: 0,
@@ -89,7 +92,7 @@ impl Session {
     /// Whether there are changes that were not saved.
     #[must_use]
     pub fn is_dirty(&self) -> bool {
-        self.revision != self.saved
+        self.revision != self.saved || self.touched
     }
 
     /// Saves the changes, if there are any.
@@ -101,6 +104,7 @@ impl Session {
         if self.is_dirty() {
             self.store.save(&self.project)?;
             self.saved = self.revision;
+            self.touched = false;
         }
         Ok(())
     }
@@ -471,7 +475,7 @@ impl Session {
         Ok(())
     }
 
-    fn chosen_plan(&self) -> Option<&Plan> {
+    pub(crate) fn chosen_plan(&self) -> Option<&Plan> {
         let plans = self.project.plans.as_ref()?;
         plans.planned.plans.get(plans.chosen)
     }
@@ -490,7 +494,7 @@ impl Session {
         used
     }
 
-    fn marker_for(&self, ratio: &Ratio) -> Option<usize> {
+    pub(crate) fn marker_for(&self, ratio: &Ratio) -> Option<usize> {
         let mut markers = self.project.markers.iter();
         markers.position(|marker| marker.ratio == *ratio)
     }
@@ -536,7 +540,9 @@ impl Session {
         let index = usize::try_from(marker).map_err(|_| ProjectError::Unknown)?;
         let entry = &mut self.project.markers[index];
         let editor = self.editors.get_mut(&index).ok_or(ProjectError::Unknown)?;
+        let before = entry.exported.then(|| entry.marker.clone());
         editor.apply(entry, edit)?;
+        entry.exported = before.is_some_and(|before| before == entry.marker);
         self.revision += 1;
         self.marker(marker)
     }
@@ -615,6 +621,7 @@ impl Session {
             let entry = &mut self.project.markers[index];
             let editor = self.editors.get_mut(&index).ok_or(ProjectError::Unknown)?;
             editor.replace(entry, result.marker, Some(result.run));
+            entry.exported = false;
             self.revision += 1;
         }
         self.marker(marker)
@@ -624,19 +631,41 @@ impl Session {
     ///
     /// # Errors
     ///
-    /// Fails if the plan is out of date. `Ok(None)` means that the marker
-    /// breaks a rule.
-    pub fn valid_marker(
-        &mut self,
-        marker: u32,
-    ) -> Result<Option<(MarkerSpec, ValidMarker)>, ProjectError> {
+    /// Fails if the plan is out of date or if the marker breaks a rule.
+    pub fn valid_marker(&mut self, marker: u32) -> Result<(MarkerSpec, ValidMarker), ProjectError> {
         if self.project.plans.as_ref().is_none_or(|p| p.outdated) {
             return Err(ProjectError::Outdated);
         }
         let (index, editor) = self.editor(marker)?;
         let spec = editor.spec.clone();
         let marker = self.project.markers[index].marker.clone();
-        Ok(validate(&spec, marker).ok().map(|valid| (spec, valid)))
+        match validate(&spec, marker) {
+            Ok(valid) => Ok((spec, valid)),
+            Err(violations) => Err(ProjectError::NotValid(violations.len())),
+        }
+    }
+
+    /// The patterns by their number, enlarged by the shrinkage.
+    pub(crate) fn enlarged(&self) -> Result<BTreeMap<PieceId, PatternPiece>, ProjectError> {
+        let shrinkage = self.project.fabric.shrinkage;
+        let pieces = self.project.pieces.iter().enumerate();
+        pieces
+            .filter(|(_, entry)| entry.included)
+            .map(|(id, entry)| {
+                let pattern = shrinkage.enlarge(&entry.piece.pattern)?;
+                Ok((PieceId(number(id)), pattern))
+            })
+            .collect()
+    }
+
+    /// Remembers that a file was made from a marker.
+    pub(crate) fn mark_exported(&mut self, marker: u32) -> Result<(), ProjectError> {
+        let index = usize::try_from(marker).map_err(|_| ProjectError::Unknown)?;
+        let entry = self.project.markers.get_mut(index);
+        let entry = entry.ok_or(ProjectError::Unknown)?;
+        self.touched |= !entry.exported;
+        entry.exported = true;
+        Ok(())
     }
 
     // Views
@@ -734,7 +763,11 @@ impl Session {
         }))
     }
 
-    fn plan_view(&mut self, plan: &Plan, outdated: bool) -> Result<PlanView, ProjectError> {
+    pub(crate) fn plan_view(
+        &mut self,
+        plan: &Plan,
+        outdated: bool,
+    ) -> Result<PlanView, ProjectError> {
         let room = self.project.room;
         let mut lays = Vec::new();
         for lay in &plan.lays {
@@ -746,7 +779,8 @@ impl Session {
                 Err(ProjectError::Nest(_)) if outdated => None,
                 Err(error) => return Err(error),
             };
-            let layout = &self.project.markers[marker].marker;
+            let entry = &self.project.markers[marker];
+            let (layout, exported) = (&entry.marker, entry.exported);
             let plies: u32 = lay.plies.values().sum();
             let per_ply = layout.length + room.end_loss;
             lays.push(LayView {
@@ -767,6 +801,7 @@ impl Session {
                     .map_or(0.0, |(spec, _)| efficiency(spec, layout) * 100.0),
                 violations: judged.map_or(0, |(_, count)| number(count)),
                 cloth: per_ply.to_mm() * f64::from(plies),
+                exported,
             });
         }
         let plies = |lay: &LayView| lay.plies.iter().map(|p| p.plies).sum::<u32>();
@@ -910,6 +945,7 @@ pub(crate) fn card(id: &str, overview: Overview) -> OrderCard {
         open_questions: number(project.open_questions()),
         violations: 0,
         placed: 0,
+        exported: false,
         saved_at,
         interrupted,
         problem: None,
@@ -919,12 +955,14 @@ pub(crate) fn card(id: &str, overview: Overview) -> OrderCard {
         _ if project.order.is_empty() => Stage::Cloth,
         Some(set) if !set.outdated => {
             let pieces = project.style_pieces();
+            card.exported = true;
             for marker in &project.markers {
                 let mut lays = set.planned.plans.get(set.chosen).into_iter();
                 let used = |plan: &Plan| plan.lays.iter().any(|lay| lay.ratio == marker.ratio);
                 if !lays.any(used) {
                     continue;
                 }
+                card.exported &= marker.exported;
                 card.placed += number(marker.marker.placements.len());
                 card.violations += match project.marker_order(&pieces, &marker.ratio).spec() {
                     Ok(spec) => validate(&spec, marker.marker.clone())
@@ -954,18 +992,6 @@ fn text(field: &'static str, value: &str) -> Result<String, ProjectError> {
         });
     }
     Ok(value.to_owned())
-}
-
-fn whole(field: &'static str, value: u32, min: u32, max: u32) -> Result<u32, ProjectError> {
-    if (min..=max).contains(&value) {
-        Ok(value)
-    } else {
-        Err(ProjectError::Input {
-            field,
-            min: min.into(),
-            max: max.into(),
-        })
-    }
 }
 
 fn read_cloth(cloth: &Cloth) -> Result<(Fabric, pastal_model::Spreading, Um), ProjectError> {

@@ -3,7 +3,10 @@
 use std::{collections::BTreeMap, io};
 
 use pastal_geom::OutlineError;
-use pastal_io::dxf::DxfError;
+use pastal_io::{
+    dxf::DxfError,
+    output::{HpglError, PdfError},
+};
 use pastal_model::OrderError;
 use pastal_planner::PlanError;
 use pastal_solver::SolveError;
@@ -46,6 +49,15 @@ pub enum ProjectError {
     /// The plan belongs to an earlier state of the order.
     #[error("the plan is out of date")]
     Outdated,
+    /// The marker breaks a rule, so nothing may be made from it.
+    #[error("the marker breaks {0} rules")]
+    NotValid(usize),
+    /// The file for a printer or plotter cannot be made.
+    #[error(transparent)]
+    Print(#[from] PdfError),
+    /// The finished plotter file cannot be read back.
+    #[error(transparent)]
+    Plot(#[from] HpglError),
     /// A locked piece was to be moved.
     #[error("the piece is locked")]
     Locked,
@@ -101,6 +113,8 @@ impl ProjectError {
             Self::Unknown => "unknown_item",
             Self::Changed => "changed_meanwhile",
             Self::Outdated => "plan_outdated",
+            Self::NotValid(_) => "marker_not_valid",
+            Self::Print(_) | Self::Plot(_) => "output_failed",
             Self::Locked => "piece_locked",
             Self::Nest(NestError::Order(error)) => match error {
                 OrderError::Shrinkage => "order_shrinkage",
@@ -154,7 +168,11 @@ impl ProjectError {
                 add("min", min.to_string());
                 add("max", max.to_string());
             }
-            Self::OpenQuestions(count) => add("count", count.to_string()),
+            Self::OpenQuestions(count) | Self::NotValid(count) => {
+                add("count", count.to_string());
+            }
+            Self::Print(error) => add("reason", error.to_string()),
+            Self::Plot(error) => add("reason", error.to_string()),
             Self::Nest(NestError::Order(error)) => match error {
                 OrderError::Outline { piece, .. } | OrderError::Unpaired { piece } => {
                     add("piece", piece.to_string());

@@ -29,7 +29,9 @@ dxf = "=0.6.2"
 encoding_rs = "=0.8.44"
 # Measures texts. The same version as in krilla.
 skrifa = "0.42.1"
+png = "0.18.1"
 krilla = { version = "=0.8.2", default-features = false, features = ["simple-text"] }
+base64 = "0.22.1"
 hayro = { version = "=0.10.0", default-features = false }
 rusqlite = { version = "=0.44.0", features = ["bundled", "fallible_uint"] }
 serde = { version = "=1.0.230", features = ["derive"] }

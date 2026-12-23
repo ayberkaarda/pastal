@@ -162,6 +162,7 @@ fn broken(id: &str, path: &Path, error: &ProjectError) -> OrderCard {
         open_questions: 0,
         violations: 0,
         placed: 0,
+        exported: false,
         saved_at: since.map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0)),
         interrupted: false,
         problem: Some(error.code().to_owned()),

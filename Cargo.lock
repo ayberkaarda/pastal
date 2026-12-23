@@ -3093,6 +3093,7 @@ dependencies = [
 name = "pastal-app"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "pastal-io",
  "pastal-model",
  "pastal-project",
@@ -3140,6 +3141,7 @@ dependencies = [
  "krilla",
  "pastal-geom",
  "pastal-model",
+ "png",
  "proptest",
  "skrifa 0.42.1",
  "thiserror 2.0.21",
@@ -3180,6 +3182,7 @@ dependencies = [
  "pastal-solver",
  "pastal-store",
  "proptest",
+ "rusqlite",
  "serde",
  "thiserror 2.0.21",
  "ts-rs",

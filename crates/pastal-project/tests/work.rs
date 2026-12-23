@@ -12,10 +12,10 @@ use std::{
 
 use pastal_model::{Answer, LayerUse, Unit};
 use pastal_project::{
-    Created, Direction, Edit, Library, ProjectError, Session,
+    Created, Direction, Edit, Library, Printed, ProjectError, Session,
     view::{
-        Cloth, FlawArea, MarkerView, Quantities, QuestionKind, RulesView, Stage, UnitDoubt,
-        ViolationKind,
+        Cloth, FlawArea, MarkerView, OriginName, OutputFormat, PaperName, Quantities, QuestionKind,
+        RulesView, SheetTexts, SpreadingName, Stage, UnitDoubt, ViolationKind,
     },
 };
 
@@ -106,7 +106,7 @@ fn a_shirt_goes_from_the_file_to_a_valid_marker() -> TestResult {
             .smallest_gap
             .is_some_and(|gap| gap >= check.required_gap - 0.1)
     );
-    assert!(session.valid_marker(marker)?.is_some());
+    assert!(session.valid_marker(marker).is_ok());
 
     // Changes that touch the plan make it out of date, and nothing is lost.
     session.set_order(&[quantity("M", "Beyaz", 41), quantity("L", "Beyaz", 20)])?;
@@ -141,7 +141,11 @@ fn pieces_can_be_moved_by_hand() -> TestResult {
     };
     let moved = session.edit(marker, &nudge(400.0, 0.0))?;
     assert!(!moved.violations.is_empty());
-    assert!(session.valid_marker(marker)?.is_none());
+    assert!(matches!(
+        session.valid_marker(marker),
+        Err(ProjectError::NotValid(_))
+    ));
+    assert!(session.report().is_err());
     assert_eq!(session.view()?.stage, Stage::Marker);
     let back = session.edit(marker, &Edit::PutBack { placement: 0 })?;
     assert_eq!((back.placements[0].x, back.placements[0].y), (x, y));
@@ -462,5 +466,139 @@ fn a_killed_program_loses_nothing_that_was_saved() -> TestResult {
     assert!(moved.windows(2).all(|w| w[0] >= w[1] - 1e-6), "{moved:?}");
     assert!(moved[0] - moved[3] <= 1.0 + 1e-6, "{moved:?}");
     assert_eq!(found.placements[4..], start.placements[4..]);
+    Ok(())
+}
+
+fn print(
+    session: &mut Session,
+    marker: u32,
+    format: OutputFormat,
+) -> Result<Printed, ProjectError> {
+    let (valid, drawing) = session.drawing(marker)?;
+    let texts = SheetTexts {
+        title: "GM-214".into(),
+        square: "Önce bu kareyi ölç".into(),
+        hint: String::new(),
+        above: "üstünde".into(),
+        right: "sağında".into(),
+        language: "tr".into(),
+    };
+    Printed::new(marker, valid, &drawing, format, texts)
+}
+
+#[test]
+fn a_printed_marker_is_remembered_until_it_changes() -> TestResult {
+    let library = Library::open(&folder("printed"))?;
+    let mut session = planned(&library)?;
+    let marker = session.markers_in_use()[0];
+    let pdf = OutputFormat::Pdf {
+        paper: PaperName::A3,
+    };
+    let printed = print(&mut session, marker, pdf)?;
+    let sheets = printed.view().sheets.ok_or("there are no sheets")?;
+    let picture = printed.page(sheets.rows * sheets.columns, 0.5)?;
+    assert!(picture.png()?.starts_with(b"\x89PNG"));
+    assert!(printed.page(sheets.rows * sheets.columns + 1, 0.5).is_err());
+
+    session.save()?;
+    session.accept_printed(&printed)?;
+    assert!(session.is_dirty());
+    session.save()?;
+    for marker in session.markers_in_use() {
+        let printed = print(&mut session, marker, pdf)?;
+        session.accept_printed(&printed)?;
+    }
+    session.save()?;
+    assert!(library.orders()?[0].exported);
+
+    // Locking a piece changes nothing on paper, moving one does.
+    session.edit(
+        marker,
+        &Edit::Lock {
+            placements: vec![0],
+            locked: true,
+        },
+    )?;
+    assert!(session.project().markers[marker as usize].exported);
+    session.edit(
+        marker,
+        &Edit::Lock {
+            placements: vec![0],
+            locked: false,
+        },
+    )?;
+    let x = session.marker(marker)?.placements[0].x;
+    session.edit(
+        marker,
+        &Edit::Nudge {
+            placement: 0,
+            dx: 10_000.0 - x,
+            dy: 0.0,
+        },
+    )?;
+    assert!(!session.project().markers[marker as usize].exported);
+    assert!(session.accept_printed(&printed).is_err());
+    Ok(())
+}
+
+#[test]
+fn a_plotter_file_is_shown_from_its_content() -> TestResult {
+    let library = Library::open(&folder("plotted"))?;
+    let mut session = planned(&library)?;
+    let marker = session.markers_in_use()[0];
+    let format = |pen| OutputFormat::Plotter {
+        pen,
+        speed: None,
+        origin: OriginName::Corner,
+        frame: Some(1_000.0),
+    };
+    let printed = print(&mut session, marker, format(2))?;
+    let plot = printed.view().plot.as_ref().ok_or("there is no plot")?;
+    let frames = (printed.view().length / 1_000.0).ceil() as usize;
+    assert_eq!((plot.len(), printed.extension()), (frames, "plt"));
+    assert!(printed.page(0, 1.0).is_err());
+    assert!(matches!(
+        print(&mut session, marker, format(9)),
+        Err(ProjectError::Input { field: "pen", .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn the_report_adds_up() -> TestResult {
+    for spreading in [SpreadingName::FaceUp, SpreadingName::FaceToFace] {
+        let library = Library::open(&folder("report"))?;
+        let mut session = create(&library, "shirt-five-sizes.dxf")?;
+        let cloth = session.view()?.cloth;
+        session.set_cloth(&Cloth { spreading, ..cloth })?;
+        session.set_order(&[
+            quantity("M", "Beyaz", 40),
+            quantity("L", "Beyaz", 20),
+            quantity("M", "Lacivert", 20),
+        ])?;
+        let result = session.plan_job(2)?.run(&AtomicBool::new(false), &|_| {})?;
+        session.accept_plan(result)?;
+        let report = session.report()?;
+        let view = session.view()?;
+        let plans = view.plans.ok_or("there is no plan")?;
+        assert!((report.cloth - plans.plans[0].cloth).abs() < 1e-6);
+        let close = |a: f64, b: f64| (a - b).abs() < 1e-6 * b.abs().max(1.0);
+        let colours: f64 = report.colours.iter().map(|c| c.cloth).sum();
+        assert!(close(colours, report.cloth));
+        let parts = report.pieces_area + report.gaps_area + report.ends_area;
+        assert!(close(parts, report.cloth * report.width));
+        assert!(report.gaps_area > 0.0 && (1.0..60.0).contains(&report.waste));
+        assert_eq!(report.ordered, 80);
+        // Every garment gets all of its pieces.
+        let included = view.pieces.iter().filter(|p| p.included);
+        let needed: u32 = included
+            .map(|piece| {
+                let size = piece.size.as_deref().unwrap_or_default();
+                let garments = plans.plans[0].garments.iter().filter(|g| g.size == size);
+                (piece.as_drawn + piece.mirrored) * garments.map(|g| g.quantity).sum::<u32>()
+            })
+            .sum();
+        assert_eq!(report.piece_count, needed, "{spreading:?}");
+    }
     Ok(())
 }

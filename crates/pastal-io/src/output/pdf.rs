@@ -45,6 +45,9 @@ pub enum PdfError {
     /// The finished file cannot be read.
     #[error("the PDF file cannot be read")]
     Read,
+    /// The picture of a page could not be made.
+    #[error("the picture could not be made: {0}")]
+    Picture(String),
     /// There is no such page.
     #[error("the PDF file has no such page")]
     NoPage,
@@ -330,6 +333,28 @@ pub struct Raster {
     pub height: u32,
     /// Four bytes per pixel: red, green, blue, opacity.
     pub pixels: Vec<u8>,
+}
+
+impl Raster {
+    /// The picture as a PNG file.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the number of pixels does not match the size.
+    pub fn png(&self) -> Result<Vec<u8>, PdfError> {
+        let mut file = Vec::new();
+        let mut encoder = png::Encoder::new(&mut file, self.width, self.height);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().map_err(picture)?;
+        writer.write_image_data(&self.pixels).map_err(picture)?;
+        writer.finish().map_err(picture)?;
+        Ok(file)
+    }
+}
+
+fn picture(error: png::EncodingError) -> PdfError {
+    PdfError::Picture(error.to_string())
 }
 
 /// How many pages a PDF file has.

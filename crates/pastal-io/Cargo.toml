@@ -16,6 +16,7 @@ hayro.workspace = true
 krilla.workspace = true
 pastal-geom.workspace = true
 pastal-model.workspace = true
+png.workspace = true
 skrifa.workspace = true
 thiserror.workspace = true
 

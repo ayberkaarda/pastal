@@ -33,6 +33,24 @@ pub(crate) fn length(field: &'static str, mm: f64, min: f64, max: f64) -> Result
     }
 }
 
+/// Checks a whole number.
+pub(crate) fn whole(
+    field: &'static str,
+    value: u32,
+    min: u32,
+    max: u32,
+) -> Result<u32, ProjectError> {
+    if (min..=max).contains(&value) {
+        Ok(value)
+    } else {
+        Err(ProjectError::Input {
+            field,
+            min: min.into(),
+            max: max.into(),
+        })
+    }
+}
+
 /// Checks a percentage and returns it in hundredths of a per cent.
 pub(crate) fn percent(field: &'static str, value: f64, max: f64) -> Result<u16, ProjectError> {
     if (0.0..=max).contains(&value) {
@@ -180,6 +198,8 @@ pub struct OrderCard {
     pub violations: u32,
     /// Pieces on these markers.
     pub placed: u32,
+    /// Files were made from all of these markers.
+    pub exported: bool,
     /// Milliseconds since 1970.
     #[ts(type = "number")]
     pub saved_at: i64,
@@ -671,6 +691,8 @@ pub struct LayView {
     pub violations: u32,
     /// Cloth for this lay.
     pub cloth: f64,
+    /// A file for a printer or plotter was made from the marker as it is.
+    pub exported: bool,
 }
 
 /// Garments of one size.
@@ -977,6 +999,276 @@ pub struct CheckView {
     pub matched: u32,
     /// Flaws on the cloth.
     pub flaws: u32,
+}
+
+/// The paper of a PDF file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum PaperName {
+    /// Sheets that are glued together.
+    A4,
+    /// Larger sheets that are glued together.
+    A3,
+    /// One piece, as wide as the cloth.
+    Roll,
+}
+
+/// The zero point of a plotter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum OriginName {
+    /// In the corner.
+    Corner,
+    /// In the middle of the plot.
+    Middle,
+}
+
+/// What a marker is printed with.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(export)]
+pub enum OutputFormat {
+    /// A PDF file.
+    Pdf {
+        /// The paper.
+        paper: PaperName,
+    },
+    /// An HP-GL/2 file.
+    Plotter {
+        /// The pen, from 1 to 8.
+        pen: u32,
+        /// Centimetres per second, or the speed that the plotter is set to.
+        speed: Option<u32>,
+        /// The zero point.
+        origin: OriginName,
+        /// The paper moves on after this length, or not at all.
+        frame: Option<f64>,
+    },
+}
+
+/// The words on printed sheets.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[ts(export)]
+pub struct SheetTexts {
+    /// Names the marker on every sheet.
+    pub title: String,
+    /// The heading above the square that is measured.
+    pub square: String,
+    /// What to do if it has the wrong size.
+    pub hint: String,
+    /// Names the neighbour above, for example "above".
+    pub above: String,
+    /// Names the neighbour on the right.
+    pub right: String,
+    /// The language as an IETF tag.
+    pub language: String,
+}
+
+/// A finished file that was not saved yet.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct OutputView {
+    /// The marker that it shows.
+    pub marker: u32,
+    /// Length of the marker.
+    pub length: f64,
+    /// Width of the marker.
+    pub width: f64,
+    /// Bytes in the file.
+    pub bytes: u32,
+    /// The sheets of a PDF file.
+    pub sheets: Option<SheetsView>,
+    /// What a plotter draws, read from the file.
+    pub plot: Option<Vec<PlotView>>,
+}
+
+/// How a marker is divided into sheets. Page 0 of the file has the square to
+/// measure; the sheet in row r and column c is page `1 + r * columns + c`.
+/// Rows start at the upper side of the cloth, where y is the largest.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct SheetsView {
+    /// Sheets along the cloth.
+    pub columns: u32,
+    /// Sheets across the cloth.
+    pub rows: u32,
+    /// Width of the paper.
+    pub paper_width: f64,
+    /// Height of the paper.
+    pub paper_height: f64,
+    /// Border that is not printed on.
+    pub margin: f64,
+    /// Part that neighbours share.
+    pub overlap: f64,
+}
+
+/// A frame of a plotter file.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct PlotView {
+    /// The lines.
+    pub lines: Vec<Vec<[f64; 2]>>,
+    /// The texts.
+    pub labels: Vec<PlotLabel>,
+}
+
+/// A text in a plotter file.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct PlotLabel {
+    /// Its middle.
+    pub at: [f64; 2],
+    /// Its direction, counterclockwise.
+    pub degrees: f64,
+    /// The height of its letters.
+    pub height: f64,
+    /// The text.
+    pub text: String,
+}
+
+/// A picture of a page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct PageImage {
+    /// Pixels in a row.
+    pub width: u32,
+    /// Rows.
+    pub height: u32,
+    /// A PNG file in Base64.
+    pub png: String,
+}
+
+/// How much cloth the chosen plan needs, and for what. Lengths are in
+/// millimetres and areas in square millimetres.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ReportView {
+    /// All cloth, with the losses at the ends.
+    pub cloth: f64,
+    /// The part of it that is lost at the ends of the plies.
+    pub end_loss: f64,
+    /// The width that pieces may lie on.
+    pub width: f64,
+    /// Plies in total.
+    pub plies: u32,
+    /// Garments that were ordered.
+    pub ordered: u32,
+    /// Garments that are cut.
+    pub cut: u32,
+    /// Cloth for one garment that is cut.
+    pub per_garment: f64,
+    /// Every colour.
+    pub colours: Vec<ColourReport>,
+    /// The lays of the plan.
+    pub lays: Vec<LayView>,
+    /// Area of all pieces.
+    pub pieces_area: f64,
+    /// Area between the pieces.
+    pub gaps_area: f64,
+    /// Area of the ends.
+    pub ends_area: f64,
+    /// The part of the usable cloth that is not in a piece, in per cent.
+    pub waste: f64,
+    /// Pieces that are cut.
+    pub piece_count: u32,
+    /// What is cut, by pattern piece.
+    pub pieces: Vec<PieceReport>,
+    /// How much more cloth the other plans need. Less, if negative.
+    pub others: Vec<OtherPlan>,
+}
+
+/// The cloth of one colour.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ColourReport {
+    /// The colour.
+    pub colour: String,
+    /// Garments that were ordered.
+    pub ordered: u32,
+    /// Garments that are cut.
+    pub cut: u32,
+    /// Plies.
+    pub plies: u32,
+    /// Cloth.
+    pub cloth: f64,
+}
+
+/// How often a pattern piece is cut.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct PieceReport {
+    /// Its number.
+    pub piece: u32,
+    /// Its name.
+    pub name: String,
+    /// Its size.
+    pub size: Option<String>,
+    /// How often it is cut.
+    pub count: u32,
+    /// Its area, enlarged by the shrinkage.
+    pub area: f64,
+}
+
+/// A plan that was not chosen.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct OtherPlan {
+    /// Its number.
+    pub plan: u32,
+    /// How many lays it has.
+    pub lays: u32,
+    /// Its cloth minus the cloth of the chosen plan.
+    pub difference: f64,
+}
+
+/// The report as the user reads it: every number is already written in the
+/// format of the language.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[ts(export)]
+pub struct ReportText {
+    /// The headline.
+    pub title: String,
+    /// Lines below the headline.
+    pub facts: Vec<String>,
+    /// The tables.
+    pub tables: Vec<ReportTable>,
+    /// The language as an IETF tag.
+    pub language: String,
+}
+
+/// A table of the report.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[ts(export)]
+pub struct ReportTable {
+    /// Its heading.
+    pub title: String,
+    /// The heads of the columns. All columns but the first hold numbers.
+    pub head: Vec<String>,
+    /// The rows.
+    pub rows: Vec<ReportRow>,
+}
+
+/// A row of a table.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[ts(export)]
+pub struct ReportRow {
+    /// One text per column.
+    pub cells: Vec<String>,
+    /// It adds up the rows above.
+    pub total: bool,
+}
+
+/// The file format of the report.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ReportFormat {
+    /// For people.
+    Pdf,
+    /// For spreadsheets.
+    Csv,
 }
 
 /// Numbers in a view. No list is longer than the limits of the import.
