@@ -11,7 +11,7 @@ import type { UnitQuestionView } from '#lib/bindings/UnitQuestionView.js';
 import { markers } from './markers.svelte';
 
 export type Screen = 'loading' | 'start' | 'blocked' | 'unit' | 'order';
-export type Step = 'patterns' | 'cloth' | 'plan' | 'marker';
+export type Step = 'patterns' | 'cloth' | 'plan' | 'marker' | 'output';
 
 interface Pending {
   readonly fileName: string;
