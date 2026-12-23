@@ -17,11 +17,16 @@ workspace = true
 tauri-build.workspace = true
 
 [dependencies]
+pastal-io.workspace = true
+pastal-model.workspace = true
+pastal-project.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
-tauri-plugin-fs.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 ts-rs.workspace = true
+
+[dev-dependencies]
+tauri = { workspace = true, features = ["test"] }

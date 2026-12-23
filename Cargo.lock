@@ -2950,12 +2950,14 @@ dependencies = [
 name = "pastal-app"
 version = "0.1.0"
 dependencies = [
+ "pastal-io",
+ "pastal-model",
+ "pastal-project",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
- "tauri-plugin-fs",
  "thiserror 2.0.21",
  "tracing",
  "ts-rs",

@@ -40,7 +40,6 @@ insta = "=1.49.0"
 tauri = "=2.13.1"
 tauri-build = "=2.8.1"
 tauri-plugin-dialog = "=2.9.0"
-tauri-plugin-fs = "=2.8.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -69,3 +68,9 @@ opt-level = 2
 
 [profile.dev.package.pastal-solver]
 opt-level = 2
+
+[profile.dev.package.pastal-geom]
+opt-level = 2
+
+[profile.dev.package.geo]
+opt-level = 3
