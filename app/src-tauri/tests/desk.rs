@@ -12,7 +12,10 @@ use pastal_app::{
     events::Event,
 };
 use pastal_model::Unit;
-use pastal_project::{Edit, view::Quantities};
+use pastal_project::{
+    Edit,
+    view::{OutputFormat, PaperName, Quantities, ReportFormat, ReportText, SheetTexts},
+};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -139,6 +142,80 @@ fn a_file_waits_for_its_unit() -> TestResult {
     assert_eq!(
         code(desk.import(&fixture("missing.dxf"))),
         Some("file_io".into())
+    );
+    Ok(())
+}
+
+#[test]
+fn only_what_the_user_saw_is_saved() -> TestResult {
+    let (desk, events, folder) = desk("output");
+    desk.import(&fixture("shirt-five-sizes.dxf"))
+        .map_err(|e| e.code)?;
+    let order = Quantities {
+        size: "M".into(),
+        colour: "Beyaz".into(),
+        quantity: 10,
+    };
+    desk.change(|s| s.set_order(&[order])).map_err(|e| e.code)?;
+    desk.start_planning().map_err(|e| e.code)?;
+    while !matches!(
+        events.recv_timeout(Duration::from_secs(90))?,
+        Event::PlanFinished(_)
+    ) {}
+    let marker = desk.with(|s| Ok(s.markers_in_use()[0]));
+    let marker = marker.map_err(|e| e.code)?;
+    assert_eq!(code(desk.output_page(0, 1.0)), Some("unknown_item".into()));
+
+    let texts = SheetTexts {
+        title: "GM-214".into(),
+        square: "Measure".into(),
+        hint: "100 mm".into(),
+        above: "above".into(),
+        right: "right".into(),
+        language: "en".into(),
+    };
+    let format = OutputFormat::Pdf {
+        paper: PaperName::A4,
+    };
+    let view = desk.prepare_output(marker, format, texts);
+    let view = view.map_err(|e| e.code)?;
+    assert!(!desk.output_page(1, 0.5).map_err(|e| e.code)?.png.is_empty());
+
+    let path = folder.join("marker.pdf");
+    fs::write(&path, "an earlier file")?;
+    let saved = desk.save_output(&path).map_err(|e| e.code)?;
+    assert_eq!(saved.file_name, "marker.pdf");
+    let content = fs::read(&path)?;
+    assert!(content.starts_with(b"%PDF") && content.len() == view.bytes as usize);
+    assert_eq!(
+        code(desk.save_output(&folder.join("no folder/marker.pdf"))),
+        Some("file_io".into())
+    );
+
+    let report = ReportText {
+        title: "Cloth".into(),
+        facts: Vec::new(),
+        tables: Vec::new(),
+        language: "en".into(),
+    };
+    let path = folder.join("report.pdf");
+    desk.save_report(&path, report, ReportFormat::Pdf)
+        .map_err(|e| e.code)?;
+    assert!(fs::read(&path)?.starts_with(b"%PDF"));
+
+    // The file shows a marker that does not exist any more.
+    let nudge = Edit::Nudge {
+        placement: 0,
+        dx: 0.001,
+        dy: 0.0,
+    };
+    desk.with(|s| s.edit(marker, &nudge)).map_err(|e| e.code)?;
+    let path = folder.join("late.pdf");
+    assert!(desk.save_output(&path).is_err() && !path.exists());
+    let left = fs::read_dir(&folder)?.filter_map(Result::ok);
+    assert!(
+        left.map(|e| e.path())
+            .all(|p| p.extension().is_none_or(|e| e != "tmp"))
     );
     Ok(())
 }

@@ -37,4 +37,8 @@ violations: number,
 /**
  * Cloth for this lay.
  */
-cloth: number, };
+cloth: number, 
+/**
+ * A file for a printer or plotter was made from the marker as it is.
+ */
+exported: boolean, };

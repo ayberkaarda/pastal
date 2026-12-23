@@ -1,11 +1,12 @@
 name: fuzz
 
-# Thirty minutes of random files against the DXF reader: when the reader
-# changes, once a week, and on request.
+# Random files against the DXF reader for thirty minutes and against the
+# project loader for ten: when they change, once a week, and on request.
 on:
   pull_request:
     paths:
       - crates/pastal-io/src/dxf/**
+      - crates/pastal-store/src/**
       - fuzz/**
       - .github/workflows/fuzz.yml
   schedule:
@@ -43,4 +44,24 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-artifacts
+          path: fuzz/artifacts
+  project:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+      - run: cargo "+$FUZZ_TOOLCHAIN" install cargo-fuzz --version 0.13.2 --locked
+      - run: mkdir -p fuzz/corpus/project
+      - name: Fuzz for 10 minutes
+        run: >
+          cargo "+$FUZZ_TOOLCHAIN" fuzz run project fuzz/corpus/project --
+          -max_total_time=600 -max_len=256 -timeout=20 -print_final_stats=1
+      - name: Keep the failing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts-project
           path: fuzz/artifacts

@@ -53,6 +53,11 @@ export function cm(mm: number, digits = 1): string {
   return `${fixed(mm / 10, digits)}${HARD_SPACE}cm`;
 }
 
+/** Millimetres, written in centimetres without needless digits. */
+export function shortCm(mm: number): string {
+  return `${short(mm / 10, 1)}${HARD_SPACE}cm`;
+}
+
 /** Millimetres, written in metres. */
 export function metres(mm: number, digits = 2): string {
   return `${fixed(mm / 1000, digits)}${HARD_SPACE}m`;

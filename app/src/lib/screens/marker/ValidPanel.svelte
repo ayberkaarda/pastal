@@ -5,15 +5,18 @@
   import type { MarkerView } from '#lib/bindings/MarkerView.js';
   import type { OrderView } from '#lib/bindings/OrderView.js';
   import { cm, degrees, millimetres } from '#lib/i18n/format.js';
+  import { readinessOf } from '#lib/model/plans.js';
   import { m } from '#lib/paraglide/messages.js';
   import { jobs } from '#lib/state/jobs.svelte.js';
   import { workspace } from '#lib/state/workspace.svelte.js';
+  import Icon from '#lib/ui/Icon.svelte';
   import StatusIcon from '#lib/ui/StatusIcon.svelte';
   import SearchOptions from './SearchOptions.svelte';
   import SearchReport from './SearchReport.svelte';
 
   let { order, view }: { order: OrderView; view: MarkerView } = $props();
 
+  const ready = $derived(readinessOf(order, jobs.search !== null).kind === 'ready');
   let check: CheckView | null = $state.raw(null);
 
   $effect(() => {
@@ -98,6 +101,15 @@
           jobs.editing = view.marker;
         }}>{m.edit_by_hand()}</button
       >
+      {#if ready}
+        <button
+          type="button"
+          class="button"
+          onclick={() => {
+            workspace.step = 'output';
+          }}><Icon name="printer" />{m.go_to_output()}</button
+        >
+      {/if}
     </div>
   </section>
 </div>

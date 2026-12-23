@@ -17,6 +17,7 @@
     stop: 'M7 7h10v10H7Z',
     pencil: 'M4 20l1-4L16 5l3 3L8 19ZM14 7l3 3',
     whole: 'M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4',
+    printer: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7Z',
     file: 'M6 3h8l4 4v14H6ZM14 3v4h4'
   } as const;
 

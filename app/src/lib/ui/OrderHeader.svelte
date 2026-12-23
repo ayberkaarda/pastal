@@ -1,9 +1,10 @@
 <script lang="ts">
   import { clock, cm, moment } from '#lib/i18n/format.js';
-  import { markersOf } from '#lib/model/plans.js';
+  import { markersOf, readinessOf } from '#lib/model/plans.js';
   import { m } from '#lib/paraglide/messages.js';
   import { jobs } from '#lib/state/jobs.svelte.js';
   import { workspace, type Step } from '#lib/state/workspace.svelte.js';
+  import Icon from './Icon.svelte';
   import LanguageSwitch from './LanguageSwitch.svelte';
   import OrderName from './OrderName.svelte';
 
@@ -42,6 +43,27 @@
     return m.tab_plan({ lays: plan.lays.length, plies: plan.plies });
   });
 
+  const readiness = $derived(readinessOf(order, jobs.search !== null));
+
+  const outputNote = $derived.by((): string => {
+    switch (readiness.kind) {
+      case 'patterns':
+        return m.tab_after_patterns();
+      case 'plan':
+        return m.tab_after_plan();
+      case 'outdated':
+        return m.tab_outdated();
+      case 'searching':
+        return m.tab_after_marker();
+      case 'broken':
+        return m.tab_output_broken({ count: readiness.count });
+      default:
+        return readiness.done > 0
+          ? m.tab_output_done({ done: readiness.done, all: readiness.all })
+          : m.tab_output_ready({ count: readiness.all });
+    }
+  });
+
   const tabs: readonly Tab[] = $derived([
     {
       step: 'patterns',
@@ -69,6 +91,12 @@
       title: m.step_marker(),
       note: markerNote,
       enabled: open === 0 && plan !== undefined
+    },
+    {
+      step: 'output',
+      title: m.step_output(),
+      note: outputNote,
+      enabled: readiness.kind === 'ready'
     }
   ]);
 
@@ -81,7 +109,7 @@
 </script>
 
 <header class="flex items-end gap-6 bg-table px-8 pt-2.5 max-lg:flex-wrap max-lg:gap-3 max-lg:px-4">
-  <div class="min-w-0 flex-[0_1_290px] max-xl:basis-[190px] pb-1.5">
+  <div class="min-w-0 flex-[0_1_290px] max-xl:basis-[150px] pb-1.5">
     <button
       type="button"
       class="block font-condensed text-[31px] leading-8 font-extrabold hover:text-focus"
@@ -99,15 +127,18 @@
       {const current = $derived(workspace.screen === 'unit' ? step === 'patterns' : workspace.step === step)}
       <button
         type="button"
-        class={['tab', current && 'tab-current']}
+        class={['tab', current && 'tab-current', step === 'output' && 'tab-output']}
         disabled={!enabled}
         aria-current={current ? 'step' : undefined}
         onclick={() => {
           workspace.step = step;
         }}
       >
-        <span class="block truncate text-[20px] leading-6 {current ? 'font-extrabold' : 'font-semibold'}">{title}</span>
-        <span class="block truncate text-small leading-[19px]">{note}</span>
+        {#if step === 'output'}<span class="max-xl:hidden"><Icon name="printer" size={24} /></span>{/if}
+        <span class="min-w-0">
+          <span class="block truncate text-[20px] leading-6 {current ? 'font-extrabold' : 'font-semibold'}">{title}</span>
+          <span class="block truncate text-small leading-[19px]">{note}</span>
+        </span>
       </button>
     {/each}
   </nav>

@@ -115,7 +115,7 @@
   <main class="flex-1 px-8 py-8">
     <h1 {@attach focusHeading} class="text-title font-extrabold">{m.marker_unavailable()}</h1>
     <p class="mt-2 max-w-[60ch]">
-      {order.plans?.outdated ? m.plan_outdated() : failure ? errorText(failure) : m.tab_after_plan()}
+      {order.plans?.outdated ? m.plan_outdated() : failure ? errorText(failure) : m.output_no_plan()}
     </p>
     <button
       type="button"

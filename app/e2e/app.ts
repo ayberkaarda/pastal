@@ -6,7 +6,7 @@ import { installTransport } from './transport';
 
 export const SHIRT = 'shirt-five-sizes.dxf';
 
-export type Step = 'Kalıplar' | 'Kumaş' | 'Kesim planı' | 'Pastal';
+export type Step = 'Kalıplar' | 'Kumaş' | 'Kesim planı' | 'Pastal' | 'Çıktı';
 
 /** The app in a browser, with its own workspace on the bridge. */
 export class App {
@@ -52,6 +52,18 @@ export class App {
 
   async drop(file: string): Promise<void> {
     await this.page.request.post(`${this.address}/drop/${file}`);
+  }
+
+  /** The name that the next save dialog answers with. Without one it is cancelled. */
+  async saveAs(file: string): Promise<void> {
+    await this.page.request.post(`${this.address}/save/${file}`);
+  }
+
+  /** The content of a file that was saved. */
+  async saved(file: string): Promise<Buffer> {
+    const response = await this.page.request.get(`${this.address}/saved/${file}`);
+    if (!response.ok()) throw new Error(`${file}: ${await response.text()}`);
+    return Buffer.from((await response.json()) as string, 'base64');
   }
 
   /** Makes a command fail, or work again. */
@@ -107,6 +119,13 @@ export class App {
     await this.plan();
     await this.page.getByRole('button', { name: 'Bu planla pastala geç' }).click();
     await expect(this.heading).toHaveText(/^Pastal 1/);
+  }
+
+  /** From a small marker to the finished file of the first format. */
+  async openOutput(quantities?: Readonly<Record<string, number>>): Promise<void> {
+    await this.makeMarker(quantities);
+    await this.tab('Çıktı').click();
+    await expect(this.heading).toHaveText(/^Pastal 1, \d+ sayfaya bölünür$/);
   }
 }
 

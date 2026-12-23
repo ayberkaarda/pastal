@@ -22,7 +22,7 @@
       case 'marker':
         return { icon: 'broken', text: m.card_marker({ count: card.violations }) };
       case 'ready':
-        return { icon: 'good', text: m.card_ready() };
+        return { icon: 'good', text: card.exported ? m.exported() : m.card_ready() };
       default:
         return { icon: 'open', text: m.card_plan() };
     }

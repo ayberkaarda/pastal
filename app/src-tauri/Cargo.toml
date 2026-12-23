@@ -17,6 +17,7 @@ workspace = true
 tauri-build.workspace = true
 
 [dependencies]
+base64.workspace = true
 pastal-io.workspace = true
 pastal-model.workspace = true
 pastal-project.workspace = true

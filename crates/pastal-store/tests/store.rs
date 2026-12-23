@@ -154,6 +154,7 @@ fn full(number: u32) -> Project {
             spent_ms: 78_000,
             engine_version: "1".into(),
         }),
+        exported: true,
     });
     project
 }

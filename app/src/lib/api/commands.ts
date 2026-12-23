@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { CheckView } from '#lib/bindings/CheckView.js';
 import type { CheckpointView } from '#lib/bindings/CheckpointView.js';
+import type { CheckView } from '#lib/bindings/CheckView.js';
 import type { Cloth } from '#lib/bindings/Cloth.js';
 import type { Edit } from '#lib/bindings/Edit.js';
 import type { ImportResult } from '#lib/bindings/ImportResult.js';
@@ -9,12 +9,20 @@ import type { MarkerShapes } from '#lib/bindings/MarkerShapes.js';
 import type { MarkerView } from '#lib/bindings/MarkerView.js';
 import type { OrderCard } from '#lib/bindings/OrderCard.js';
 import type { OrderView } from '#lib/bindings/OrderView.js';
+import type { OutputFormat } from '#lib/bindings/OutputFormat.js';
+import type { OutputView } from '#lib/bindings/OutputView.js';
+import type { PageImage } from '#lib/bindings/PageImage.js';
 import type { PieceAnswer } from '#lib/bindings/PieceAnswer.js';
 import type { Quantities } from '#lib/bindings/Quantities.js';
 import type { QuestionKind } from '#lib/bindings/QuestionKind.js';
+import type { ReportFormat } from '#lib/bindings/ReportFormat.js';
+import type { ReportText } from '#lib/bindings/ReportText.js';
+import type { ReportView } from '#lib/bindings/ReportView.js';
 import type { Room } from '#lib/bindings/Room.js';
 import type { RulesView } from '#lib/bindings/RulesView.js';
+import type { SavedFile } from '#lib/bindings/SavedFile.js';
 import type { ShapeView } from '#lib/bindings/ShapeView.js';
+import type { SheetTexts } from '#lib/bindings/SheetTexts.js';
 import type { UnitName } from '#lib/bindings/UnitName.js';
 import type { ViolationView } from '#lib/bindings/ViolationView.js';
 import { toFailure } from './errors';
@@ -73,5 +81,13 @@ export const commands = {
   applyEdit: (marker: number, edit: Edit) => call<MarkerView>('apply_edit', { marker, edit }),
   probePlacement: (marker: number, probe: Probe) =>
     call<ViolationView[]>('probe_placement', { marker, ...probe }),
-  validateMarker: (marker: number) => call<CheckView>('validate_marker', { marker })
+  validateMarker: (marker: number) => call<CheckView>('validate_marker', { marker }),
+  prepareOutput: (marker: number, format: OutputFormat, texts: SheetTexts) =>
+    call<OutputView>('prepare_output', { marker, format, texts }),
+  getOutputPage: (page: number, scale: number) =>
+    call<PageImage>('get_output_page', { page, scale }),
+  exportMarker: (name: string) => call<SavedFile | null>('export_marker', { name }),
+  getReport: () => call<ReportView>('get_report'),
+  exportReport: (name: string, report: ReportText, format: ReportFormat) =>
+    call<SavedFile | null>('export_report', { name, report, format })
 } as const;

@@ -11,11 +11,15 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+use base64::{Engine, prelude::BASE64_STANDARD};
 use pastal_io::dxf::MAX_BYTES;
 use pastal_model::Unit;
 use pastal_project::{
-    Created, Library, ProjectError, Session,
-    view::{OrderCard, OrderView, SearchPreview, UnitQuestionView},
+    Created, Library, Printed, ProjectError, Session, report_file,
+    view::{
+        OrderCard, OrderView, OutputFormat, OutputView, PageImage, ReportFormat, ReportText,
+        SearchPreview, SheetTexts, UnitQuestionView,
+    },
 };
 use serde::Serialize;
 use ts_rs::TS;
@@ -56,6 +60,14 @@ pub enum ImportResult {
     },
 }
 
+/// A file that was written.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct SavedFile {
+    /// Its name, without the folder.
+    pub file_name: String,
+}
+
 /// A pattern file that waits for a decision.
 struct Pending {
     file_name: String,
@@ -73,6 +85,8 @@ struct Shared {
     session: Mutex<Option<Session>>,
     pending: Mutex<Option<Pending>>,
     dropped: Mutex<Option<PathBuf>>,
+    /// The file that the user looks at before saving it.
+    printed: Mutex<Option<Printed>>,
     /// Stops the running job. There is at most one.
     job: Mutex<Option<Arc<AtomicBool>>>,
     listener: Listener,
@@ -101,6 +115,7 @@ impl Desk {
                 session: Mutex::default(),
                 pending: Mutex::default(),
                 dropped: Mutex::default(),
+                printed: Mutex::default(),
                 job: Mutex::default(),
                 listener: Arc::new(listener),
             }),
@@ -176,6 +191,7 @@ impl Desk {
         if let Some(session) = open.take() {
             session.close()?;
         }
+        *lock(&self.shared.printed) = None;
         Ok(())
     }
 
@@ -251,6 +267,95 @@ impl Desk {
     /// Passes an event on.
     pub fn tell(&self, event: Event) {
         (self.shared.listener)(event);
+    }
+
+    // Files for printers and plotters
+
+    /// Makes the file of a marker and keeps it, so that the user can look at
+    /// it before saving.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the marker is not valid or if a setting is out of range.
+    pub fn prepare_output(
+        &self,
+        marker: u32,
+        format: OutputFormat,
+        texts: SheetTexts,
+    ) -> Result<OutputView> {
+        // The order stays usable while the file is made.
+        let (valid, drawing) = self.with(|session| session.drawing(marker))?;
+        let printed = Printed::new(marker, valid, &drawing, format, texts)?;
+        let view = printed.view().clone();
+        *lock(&self.shared.printed) = Some(printed);
+        Ok(view)
+    }
+
+    fn printed(&self) -> Result<Printed> {
+        let printed = lock(&self.shared.printed).clone();
+        printed.ok_or_else(|| failure("unknown_item"))
+    }
+
+    /// Draws a page of the prepared file.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such page.
+    pub fn output_page(&self, page: u32, scale: f32) -> Result<PageImage> {
+        let picture = self.printed()?.page(page, scale)?;
+        let png = picture.png().map_err(ProjectError::from)?;
+        Ok(PageImage {
+            width: picture.width,
+            height: picture.height,
+            png: BASE64_STANDARD.encode(png),
+        })
+    }
+
+    /// The ending of the prepared file, for the dialog. Fails before the user
+    /// has to choose a name for nothing.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the marker was changed since.
+    pub fn output_extension(&self) -> Result<&'static str> {
+        let printed = self.printed()?;
+        self.with(|session| session.check_printed(&printed))?;
+        Ok(printed.extension())
+    }
+
+    /// Saves the prepared file.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the marker was changed since, or if the file cannot be written.
+    pub fn save_output(&self, path: &Path) -> Result<SavedFile> {
+        let printed = self.printed()?;
+        self.with(|session| {
+            session.check_printed(&printed)?;
+            write(path, printed.content())?;
+            session.accept_printed(&printed)
+        })?;
+        Ok(SavedFile {
+            file_name: file_name(path),
+        })
+    }
+
+    /// Saves the report. The plan has to be valid.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be written.
+    pub fn save_report(
+        &self,
+        path: &Path,
+        report: ReportText,
+        format: ReportFormat,
+    ) -> Result<SavedFile> {
+        self.with(|session| session.report().map(|_| ()))?;
+        write(path, &report_file(report, format)?)?;
+        Ok(SavedFile {
+            file_name: file_name(path),
+        })
     }
 
     // Jobs
@@ -391,6 +496,20 @@ impl Desk {
             }
         });
     }
+}
+
+/// Writes a file so that an earlier one with this name is either kept or
+/// replaced completely.
+fn write(path: &Path, content: &[u8]) -> std::result::Result<(), ProjectError> {
+    let mut name = path.file_name().unwrap_or_default().to_owned();
+    name.push(format!(".{}.tmp", std::process::id()));
+    let temporary = path.with_file_name(name);
+    let written = fs::write(&temporary, content).and_then(|()| fs::rename(&temporary, path));
+    if written.is_err() {
+        // The first error is the interesting one.
+        let _ = fs::remove_file(&temporary);
+    }
+    Ok(written?)
 }
 
 fn split<T>(result: Result<T>) -> (Option<T>, Option<CommandError>) {
