@@ -81,13 +81,11 @@ fn planning_searching_and_saving_report_as_events() -> TestResult {
     desk.start_nesting(0, 60).map_err(|e| e.code)?;
     desk.cancel();
     loop {
-        match events.recv_timeout(Duration::from_secs(10))? {
-            Event::SearchFinished(finished) => {
-                let cancelled = finished.error.is_some_and(|e| e.code == "cancelled");
-                assert!(finished.marker.is_some() || cancelled);
-                break;
-            }
-            _ => {}
+        let event = events.recv_timeout(Duration::from_secs(10))?;
+        if let Event::SearchFinished(finished) = event {
+            let cancelled = finished.error.is_some_and(|e| e.code == "cancelled");
+            assert!(finished.marker.is_some() || cancelled);
+            break;
         }
     }
 
