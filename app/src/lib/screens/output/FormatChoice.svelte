@@ -1,12 +1,10 @@
 <script lang="ts">
-  import type { OrderView } from '#lib/bindings/OrderView.js';
   import { metres } from '#lib/i18n/format.js';
   import type { OfferedMarker } from '#lib/i18n/output.js';
   import { m } from '#lib/paraglide/messages.js';
   import { countKey, output, type FormatName } from '#lib/state/output.svelte.js';
-  import PlotterForm from './PlotterForm.svelte';
 
-  let { order, marker }: { order: OrderView; marker: OfferedMarker | undefined } = $props();
+  let { marker }: { marker: OfferedMarker | undefined } = $props();
 
   const FORMATS: readonly FormatName[] = ['a3', 'a4', 'roll', 'plotter'];
 
@@ -43,4 +41,3 @@
     </label>
   {/each}
 </fieldset>
-{#if output.format === 'plotter' && marker}<PlotterForm {order} {marker} />{/if}

@@ -9,6 +9,7 @@
   import FormatChoice from './FormatChoice.svelte';
   import MarkerChoice from './MarkerChoice.svelte';
   import OutputHead from './OutputHead.svelte';
+  import PlotterForm from './PlotterForm.svelte';
   import PlotPreview from './PlotPreview.svelte';
   import Preparing from './Preparing.svelte';
   import SaveState from './SaveState.svelte';
@@ -74,8 +75,9 @@
   class="flex flex-col gap-4 bg-table pt-5 pr-8 pl-6 max-lg:px-4 [&_input]:scroll-mb-[230px]"
   aria-label={m.format_question()}
 >
-  <FormatChoice {order} marker={chosen} />
+  <FormatChoice marker={chosen} />
   <MarkerChoice {offered} chosen={chosen?.marker} />
+  {#if plotter && chosen}<PlotterForm {order} marker={chosen} />{/if}
   <div class="mt-auto flex flex-col gap-3 border-t border-rule bg-table pt-3 pb-5 lg:sticky lg:bottom-0">
     <SaveState />
     <p class="text-note">{plotter ? m.plot_note() : m.print_note()}</p>
