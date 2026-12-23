@@ -1,7 +1,9 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
   import { cm } from '#lib/i18n/format.js';
-  import { clear, drawCloth, drawFrame, drawItems, FONTS, type Pen } from '#lib/editor/draw.js';
+  import { drawCloth, drawFrame } from '#lib/editor/drawCloth.js';
+  import { drawItems } from '#lib/editor/drawPieces.js';
+  import { clear, FONTS, type Pen } from '#lib/editor/pen.js';
   import { RULER, FOOT } from '#lib/editor/camera.js';
   import type { Scene } from '#lib/editor/scene.js';
 

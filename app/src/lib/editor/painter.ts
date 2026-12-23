@@ -5,17 +5,10 @@ import {
   type Camera,
   type Frame
 } from './camera';
-import {
-  clear,
-  clearRuler,
-  drawCloth,
-  drawFrame,
-  drawItems,
-  drawSaving,
-  FONTS,
-  type Look,
-  type Pen
-} from './draw';
+import { drawCloth, drawFrame, drawSaving } from './drawCloth';
+import { drawItems } from './drawPieces';
+import type { Look } from './look';
+import { clear, clearRuler, FONTS, type Pen } from './pen';
 import { itemsIn, type Item, type Scene } from './scene';
 
 /** What lies above the fixed pieces and changes while a piece is moved. */

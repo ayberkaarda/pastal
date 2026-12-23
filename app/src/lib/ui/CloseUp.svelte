@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { drawCloth, drawItems, type Pen } from '#lib/editor/draw.js';
+  import { drawCloth } from '#lib/editor/drawCloth.js';
+  import { drawItems } from '#lib/editor/drawPieces.js';
+  import type { Pen } from '#lib/editor/pen.js';
   import { RULER, visible } from '#lib/editor/camera.js';
   import { itemsIn, type Item, type Scene } from '#lib/editor/scene.js';
 
