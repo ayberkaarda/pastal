@@ -29,3 +29,10 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | `@axe-core/playwright` added (MPL-2.0) | Accessibility checks in the browser tests only; it never reaches the user |
 | 2026-12-23 | The texts of a running search do not call its preview valid | A marker is judged by the validator when the search ends, not before |
 | 2026-12-23 | Geometry is optimised in development builds | Judging a marker with 400 pieces takes 0.3 s without it |
+| 2026-12-23 | `hayro` added (Apache-2.0 or MIT) | The preview is drawn from the finished PDF file; see ADR 0009 |
+| 2026-12-23 | `skrifa`, `png` and `base64` added (all Apache-2.0 or MIT) | Widths of texts, and pictures of pages for the window; other packages used them already |
+| 2026-12-23 | Sofia Sans is also embedded in the program as a TrueType file (OFL-1.1) | The PDF writer needs the font itself; the web fonts are compressed and split |
+| 2026-12-23 | There is no print button, only "save as PDF" | A program cannot see whether the driver scales; the user prints with "actual size" and measures the square |
+| 2026-12-23 | A notch without direction or depth is printed as a 4 mm mark, not as a cut | It must neither disappear nor become a cut of a made-up depth |
+| 2026-12-23 | Cells of a CSV report that look like formulas get an apostrophe | Names come from the files of other people, and spreadsheets run formulas |
+| 2026-12-23 | Rolls longer than 5 m are printed on several pages | Longer pages are outside the limits of the PDF format |
