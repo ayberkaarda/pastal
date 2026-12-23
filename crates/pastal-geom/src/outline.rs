@@ -183,6 +183,21 @@ impl Outline {
         }
         inside
     }
+
+    /// The distance from a point to the nearest edge, rounded up.
+    #[must_use]
+    pub fn distance_to_edge(&self, p: Point) -> Um {
+        let nearest = self
+            .edges()
+            .map(|(a, b)| {
+                let (px, py) = ((p.x - a.x).0 as f64, (p.y - a.y).0 as f64);
+                let (dx, dy) = ((b.x - a.x).0 as f64, (b.y - a.y).0 as f64);
+                let t = ((px * dx + py * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+                (px - t * dx).hypot(py - t * dy)
+            })
+            .fold(f64::INFINITY, f64::min);
+        Um(nearest.ceil() as i64)
+    }
 }
 
 impl TryFrom<Vec<Point>> for Outline {
@@ -262,6 +277,21 @@ mod tests {
 
     fn outline(points: &[(i64, i64)]) -> Result<Outline, OutlineError> {
         Outline::new(points.iter().map(|&(x, y)| Point::new(x, y)).collect())
+    }
+
+    #[test]
+    fn distance_is_measured_to_the_nearest_edge() -> Result<(), OutlineError> {
+        let square = Outline::rectangle(Point::from_mm(0, 0), Point::from_mm(10, 10))?;
+        assert_eq!(square.distance_to_edge(Point::from_mm(5, 0)), Um::ZERO);
+        assert_eq!(
+            square.distance_to_edge(Point::from_mm(5, 3)),
+            Um::from_mm(3)
+        );
+        assert_eq!(
+            square.distance_to_edge(Point::from_mm(13, 14)),
+            Um::from_mm(5)
+        );
+        Ok(())
     }
 
     #[test]

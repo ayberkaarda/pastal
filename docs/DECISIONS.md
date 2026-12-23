@@ -13,3 +13,8 @@ Small decisions that are cheap to reverse. Larger ones are in `docs/adr`.
 | 2026-12-23 | No general offset function yet | Nothing needs one: the solver has its own separation distance and the validator measures distances |
 | 2026-12-23 | Outlines have no holes | Pattern pieces are cut along one closed line; inner lines are marks, not cuts |
 | 2026-12-23 | The project is licensed under Apache-2.0 | Decision of the owner; the MPL-2.0 engine is used unmodified |
+| 2026-12-23 | Pattern files in the repository are generated, never taken from a customer | No real file is available; the documentation says so |
+| 2026-12-23 | `Quantity: 1,2` is read as one drawn and two mirrored pieces | The standard says right and left; which of both is drawn is not defined |
+| 2026-12-23 | A piece is turned by the smallest angle that lays its grain line along the fabric | The direction of the line is not reliable in practice, and all pieces of a style have to keep their common direction |
+| 2026-12-23 | `encoding_rs` added (Apache-2.0 or MIT, and BSD-3-Clause) | Turkish piece names in Windows code pages; it was in the lockfile already |
+| 2026-12-23 | `libfuzzer-sys` added outside the workspace (MIT or Apache-2.0, and NCSA) | Fuzzing in CI only; it never reaches the user |

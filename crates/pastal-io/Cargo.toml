@@ -11,12 +11,14 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-dxf.workspace = true
+encoding_rs.workspace = true
 krilla.workspace = true
 pastal-geom.workspace = true
 pastal-model.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+# An independent reader to compare with, see docs/adr/0006.
+dxf.workspace = true
 insta.workspace = true
 proptest.workspace = true

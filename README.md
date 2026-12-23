@@ -4,7 +4,7 @@
 
 English | [Türkçe](README.tr.md)
 
-> **Status.** The desktop shell and the geometry core with its independent marker validator are in place. Pattern import, cut planning and nesting are not implemented yet.
+> **Status.** The desktop shell and the geometry core with its independent marker validator and the DXF pattern reader are in place. Cut planning and nesting are not implemented yet.
 
 ## Requirements
 

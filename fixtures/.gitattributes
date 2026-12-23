@@ -1,0 +1,2 @@
+# Byte-exact: some files are in a Windows code page or damaged on purpose.
+*.dxf -text

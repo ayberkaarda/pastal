@@ -4,7 +4,7 @@
 
 [English](README.md) | Türkçe
 
-> **Durum.** Masaüstü kabuğu ile geometri çekirdeği ve bağımsız pastal doğrulayıcısı hazır. Kalıp içe aktarma, kesim planı ve yerleştirme henüz yok.
+> **Durum.** Masaüstü kabuğu ile geometri çekirdeği, bağımsız pastal doğrulayıcısı ve DXF kalıp okuyucusu hazır. Kesim planı ve yerleştirme henüz yok.
 
 ## Gerekenler
 
