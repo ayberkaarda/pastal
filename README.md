@@ -1,0 +1,33 @@
+# PASTAL
+
+**An offline desktop workstation for garment workshops: it is being built to read pattern files, plan the cut and lay the pieces out on the cloth with as little waste as possible.**
+
+English | [Türkçe](README.tr.md)
+
+> **Status.** The foundation is in place: workspace, desktop shell, checks and design decisions. Pattern import, cut planning and nesting are not implemented yet.
+
+## Requirements
+
+- Rust (the pinned toolchain is installed by `rustup` on first use)
+- Node.js 26.15.1 and pnpm 12.30.1
+- `just` and `cargo-deny` 0.22.3
+- Windows with WebView2, or Linux with the packages Tauri needs
+
+## Commands
+
+```sh
+just setup    # install the UI packages
+just check    # everything CI checks
+just smoke    # build the app and check its start-up with a hidden window
+```
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `crates/pastal-geom`, `crates/pastal-model` | Geometry, validator and domain model, without I/O |
+| `crates/pastal-solver`, `crates/pastal-planner` | Nesting search and cut planning |
+| `crates/pastal-io`, `crates/pastal-store` | Pattern files, output formats, project files |
+| `crates/pastal-cli` | Headless runs and benchmarks |
+| `app` | Desktop shell and interface |
+| `docs/adr` | Why it is built this way |
