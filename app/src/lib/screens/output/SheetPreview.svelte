@@ -83,12 +83,9 @@
         }
       };
     };
-    return [
-      to('back', 0, -1, m.sheet_before),
-      to('up', -1, 0, m.sheet_above),
-      to('down', 1, 0, m.sheet_below),
-      to('forward', 0, 1, m.sheet_after)
-    ];
+    const across =
+      sheets.rows > 1 ? [to('up', -1, 0, m.sheet_above), to('down', 1, 0, m.sheet_below)] : [];
+    return [to('back', 0, -1, m.sheet_before), ...across, to('forward', 0, 1, m.sheet_after)];
   });
 </script>
 

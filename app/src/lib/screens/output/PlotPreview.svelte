@@ -53,10 +53,10 @@
       view.width * scale,
       view.height * scale
     ] as const;
-    context.globalAlpha = 0.45;
+    context.globalCompositeOperation = 'multiply';
     context.fillStyle = COLOURS.marker;
     context.fillRect(...box);
-    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'source-over';
     context.strokeStyle = COLOURS.ink;
     context.lineWidth = 4;
     context.strokeRect(...box);

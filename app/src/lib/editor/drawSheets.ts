@@ -53,10 +53,11 @@ export function drawSheets(
 
   const [x0, x1] = [columns[chosen.column] ?? 0, columns[chosen.column + 1] ?? 0];
   const [y0, y1] = [rows[chosen.row] ?? 0, rows[chosen.row + 1] ?? 0];
-  context.globalAlpha = 0.6;
+  // Like a text marker: what lies below stays readable.
+  context.globalCompositeOperation = 'multiply';
   context.fillStyle = COLOURS.marker;
   context.fillRect(x0, y0, x1 - x0, y1 - y0);
-  context.globalAlpha = 1;
+  context.globalCompositeOperation = 'source-over';
   context.lineWidth = 5;
   context.strokeRect(x0, y0, x1 - x0, y1 - y0);
 
