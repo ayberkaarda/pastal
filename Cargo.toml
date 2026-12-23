@@ -16,6 +16,7 @@ pastal-solver = { path = "crates/pastal-solver" }
 pastal-planner = { path = "crates/pastal-planner" }
 pastal-io = { path = "crates/pastal-io" }
 pastal-store = { path = "crates/pastal-store" }
+pastal-project = { path = "crates/pastal-project" }
 
 # geo must stay on the version used by jagua-rs, see docs/adr/0002.
 geo = "=0.33.1"

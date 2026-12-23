@@ -14,3 +14,4 @@ node_modules/
 /app/project.inlang/cache/
 /app/project.inlang/README.md
 /app/src-tauri/bindings/
+/crates/*/bindings/

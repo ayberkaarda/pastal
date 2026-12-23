@@ -3023,6 +3023,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pastal-project"
+version = "0.1.0"
+dependencies = [
+ "pastal-geom",
+ "pastal-io",
+ "pastal-model",
+ "pastal-planner",
+ "pastal-solver",
+ "pastal-store",
+ "proptest",
+ "serde",
+ "thiserror 2.0.21",
+ "ts-rs",
+]
+
+[[package]]
 name = "pastal-solver"
 version = "0.1.0"
 dependencies = [
