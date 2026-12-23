@@ -1,6 +1,6 @@
 [package]
 name = "pastal-geom"
-description = "Units, polygons, cleaning, offsets and the independent marker validator; no I/O"
+description = "Units, polygons, cleaning and the independent marker validator; no I/O"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
