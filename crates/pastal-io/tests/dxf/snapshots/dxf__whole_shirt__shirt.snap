@@ -1,0 +1,44 @@
+---
+source: crates/pastal-io/tests/dxf/whole_shirt.rs
+expression: table
+---
+ON BEDEN   S   1+1 |   745.0 x  256.0 mm,  1712.9 cm2,  48 points | 1 notches, 2 holes, 1 lines, 1 stripe points
+ARKA BEDEN S   1+0 |   670.0 x  512.0 mm,  3284.1 cm2,  46 points | 2 notches, 0 holes, 0 lines, 0 stripe points
+ROBA       S   2+0 |   422.0 x  135.0 mm,   506.4 cm2,  30 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+KOL        S   1+1 |   596.5 x  358.0 mm,  1666.3 cm2,  89 points | 1 notches, 0 holes, 0 lines, 0 stripe points
+YAKA       S   2+0 |   400.0 x   72.0 mm,   279.4 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+YAKA AYAGI S   2+0 |   440.0 x   40.0 mm,   167.3 cm2,  24 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+MANSET     S   2+2 |   238.0 x   72.0 mm,   171.4 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+CEP        S   1+0 |   140.0 x  120.0 mm,   156.0 cm2,   5 points | 0 notches, 0 holes, 0 lines, 1 stripe points
+ON BEDEN   M   1+1 |   755.0 x  268.0 mm,  1827.0 cm2,  48 points | 1 notches, 2 holes, 1 lines, 1 stripe points
+ARKA BEDEN M   1+0 |   680.0 x  536.0 mm,  3498.5 cm2,  46 points | 2 notches, 0 holes, 0 lines, 0 stripe points
+ROBA       M   2+0 |   446.0 x  135.0 mm,   535.8 cm2,  30 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+KOL        M   1+1 |   604.5 x  374.0 mm,  1740.4 cm2,  89 points | 1 notches, 0 holes, 0 lines, 0 stripe points
+YAKA       M   2+0 |   410.0 x   72.0 mm,   286.6 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+YAKA AYAGI M   2+0 |   450.0 x   40.0 mm,   171.3 cm2,  24 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+MANSET     M   2+2 |   244.0 x   72.0 mm,   175.7 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+CEP        M   1+0 |   140.0 x  120.0 mm,   156.0 cm2,   5 points | 0 notches, 0 holes, 0 lines, 1 stripe points
+ON BEDEN   L   1+1 |   765.0 x  280.0 mm,  1943.5 cm2,  48 points | 1 notches, 2 holes, 1 lines, 1 stripe points
+ARKA BEDEN L   1+0 |   690.0 x  560.0 mm,  3717.7 cm2,  46 points | 2 notches, 0 holes, 0 lines, 0 stripe points
+ROBA       L   2+0 |   470.0 x  135.0 mm,   565.2 cm2,  30 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+KOL        L   1+1 |   612.5 x  390.0 mm,  1815.8 cm2,  91 points | 1 notches, 0 holes, 0 lines, 0 stripe points
+YAKA       L   2+0 |   420.0 x   72.0 mm,   293.8 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+YAKA AYAGI L   2+0 |   460.0 x   40.0 mm,   175.3 cm2,  24 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+MANSET     L   2+2 |   250.0 x   72.0 mm,   180.0 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+CEP        L   1+0 |   140.0 x  120.0 mm,   156.0 cm2,   5 points | 0 notches, 0 holes, 0 lines, 1 stripe points
+ON BEDEN   XL  1+1 |   775.0 x  292.0 mm,  2062.4 cm2,  48 points | 1 notches, 2 holes, 1 lines, 1 stripe points
+ARKA BEDEN XL  1+0 |   700.0 x  584.0 mm,  3941.7 cm2,  46 points | 2 notches, 0 holes, 0 lines, 0 stripe points
+ROBA       XL  2+0 |   494.0 x  135.0 mm,   594.6 cm2,  30 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+KOL        XL  1+1 |   620.5 x  406.0 mm,  1892.4 cm2,  91 points | 1 notches, 0 holes, 0 lines, 0 stripe points
+YAKA       XL  2+0 |   430.0 x   72.0 mm,   301.0 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+YAKA AYAGI XL  2+0 |   470.0 x   40.0 mm,   179.3 cm2,  24 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+MANSET     XL  2+2 |   256.0 x   72.0 mm,   184.3 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+CEP        XL  1+0 |   140.0 x  120.0 mm,   156.0 cm2,   5 points | 0 notches, 0 holes, 0 lines, 1 stripe points
+ON BEDEN   XXL 1+1 |   785.0 x  304.0 mm,  2183.7 cm2,  48 points | 1 notches, 2 holes, 1 lines, 1 stripe points
+ARKA BEDEN XXL 1+0 |   710.0 x  608.0 mm,  4170.5 cm2,  46 points | 2 notches, 0 holes, 0 lines, 0 stripe points
+ROBA       XXL 2+0 |   518.0 x  135.0 mm,   624.0 cm2,  30 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+KOL        XXL 1+1 |   628.5 x  422.0 mm,  1970.3 cm2,  91 points | 1 notches, 0 holes, 0 lines, 0 stripe points
+YAKA       XXL 2+0 |   440.0 x   72.0 mm,   308.2 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+YAKA AYAGI XXL 2+0 |   480.0 x   40.0 mm,   183.3 cm2,  24 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+MANSET     XXL 2+2 |   262.0 x   72.0 mm,   188.6 cm2,   4 points | 0 notches, 0 holes, 0 lines, 0 stripe points
+CEP        XXL 1+0 |   140.0 x  120.0 mm,   156.0 cm2,   5 points | 0 notches, 0 holes, 0 lines, 1 stripe points
