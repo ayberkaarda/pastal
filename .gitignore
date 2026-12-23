@@ -1,0 +1,16 @@
+/target/
+node_modules/
+/app/.svelte-kit/
+/app/build/
+/app/src/lib/paraglide/
+/app/src-tauri/gen/
+/app/test-results/
+/app/playwright-report/
+/benches/instances/*
+!/benches/instances/README.md
+.env
+*.pfx
+*.log
+/app/project.inlang/cache/
+/app/project.inlang/README.md
+/app/src-tauri/bindings/
