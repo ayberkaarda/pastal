@@ -20,4 +20,5 @@ thiserror.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true
+pastal-model.workspace = true
 proptest.workspace = true
