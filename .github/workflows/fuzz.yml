@@ -32,6 +32,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
       - run: cargo "+$FUZZ_TOOLCHAIN" install cargo-fuzz --version 0.13.2 --locked
+      - run: mkdir -p fuzz/corpus/dxf
       - name: Fuzz for 30 minutes
         run: >
           cargo "+$FUZZ_TOOLCHAIN" fuzz run dxf fuzz/corpus/dxf fixtures/dxf --
