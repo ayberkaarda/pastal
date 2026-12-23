@@ -71,6 +71,12 @@ jobs:
       - run: just ui
       - run: pnpm --dir app exec playwright install --with-deps chromium-headless-shell
       - run: just e2e
+      - name: Keep what the browser showed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: app/test-results
 
   supply-chain:
     runs-on: ubuntu-24.04
