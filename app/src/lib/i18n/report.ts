@@ -81,6 +81,8 @@ function pieceTable(report: ReportView, all: readonly string[]): ReportTable {
       ]
     };
   }
+  const cutIn = (size: string): number =>
+    report.pieces.reduce((all, piece) => all + (piece.size === size ? piece.count : 0), 0);
   return {
     title,
     head: [m.report_piece(), ...sizes, ...last],
@@ -88,7 +90,7 @@ function pieceTable(report: ReportView, all: readonly string[]): ReportTable {
       ...pieceCounts(report).map(({ name, bySize, count, area }) =>
         row(name, ...sizes.map((size) => bySize[size] === undefined ? '–' : short(bySize[size])), short(count), squares(area))
       ),
-      sum(m.report_total(), ...sizes.map(() => ''), ...total)
+      sum(m.report_total(), ...sizes.map((size) => short(cutIn(size))), ...total)
     ]
   };
 }
