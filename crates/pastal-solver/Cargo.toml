@@ -22,3 +22,7 @@ thiserror.workspace = true
 criterion.workspace = true
 pastal-model.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "solve"
+harness = false
