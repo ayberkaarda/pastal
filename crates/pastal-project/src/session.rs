@@ -1087,7 +1087,7 @@ fn piece_view(entry: &ProjectPiece) -> PieceView {
             any_quarter_turn: rules.any_quarter_turn,
             max_tilt: f64::from(rules.max_tilt) / 1_000.0,
             matched: rules.stripe.is_some(),
-            accepts_flaws: rules.min_quality <= FLAWED,
+            accepts_flaws: rules.min_quality == FLAWED,
         },
         open: (0..).zip(open).map(question).collect(),
         answered: (0..).zip(answered).map(question).collect(),
