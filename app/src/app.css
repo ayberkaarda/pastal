@@ -405,6 +405,18 @@
     background: var(--color-ink);
   }
 
+  /* Read out when the page changes, but not seen. See vite.config.ts. */
+  #svelte-announcer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .link {
     text-decoration: underline;
     text-underline-offset: 3px;
