@@ -57,10 +57,10 @@ test('the report shows and saves the same numbers', async ({ app, page }) => {
 });
 
 test('other plans are compared by their cloth', async ({ app, page }) => {
-  await app.openOutput({ S: 30, M: 50, L: 40, XL: 20 });
+  await app.openOutput({ S: 40, M: 77, L: 100, XL: 40, XXL: 20 });
   await page.getByRole('button', { name: 'Kumaş raporu' }).click();
   const report = await app.command<ReportView>('get_report');
-  test.skip(report.others.length === 0, 'there is only one plan');
+  expect(report.others.length).toBeGreaterThan(0);
   const aside = page.getByRole('complementary');
   for (const { lays } of report.others) await expect(aside).toContainText(`${lays} serimli plan`);
   await aside.getByRole('button', { name: 'Planları karşılaştır' }).click();
