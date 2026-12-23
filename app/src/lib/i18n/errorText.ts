@@ -15,6 +15,7 @@ const LENGTHS: Readonly<Record<string, (mm: number) => string>> = {
   lay_cost: metres,
   end_loss: cm,
   min_gap: millimetres,
+  frame: (mm) => cm(mm, 0),
   x: cm,
   y: cm
 };

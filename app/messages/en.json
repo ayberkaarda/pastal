@@ -999,5 +999,312 @@
   "reject_crossing_outline": "Its cut line crosses itself.",
   "reject_mirror_line": "Its mirror line is not on the cut line.",
   "reject_nested_block": "It contains other blocks.",
-  "reject_too_complex": "It has too many points or elements."
+  "reject_too_complex": "It has too many points or elements.",
+  "error_marker_not_valid": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} marker breaks a rule. Correct that first.",
+        "countPlural=other": "{count} markers break a rule. Correct that first."
+      }
+    }
+  ],
+  "error_output_failed": "The file could not be made: {reason}.",
+  "step_output": "Output",
+  "tab_after_marker": "After the marker",
+  "tab_output_ready": "{count} ready",
+  "tab_output_done": "{done} / {all} done",
+  "exported": "Exported",
+  "go_to_output": "Go to the output",
+  "go_to_markers": "Back to the marker",
+  "output_unavailable": "There is nothing to export yet",
+  "output_invalid": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} marker breaks a rule. Files are only made while every marker is valid, so that no cloth is cut wrongly.",
+        "countPlural=other": "{count} markers break a rule. Files are only made while every marker is valid, so that no cloth is cut wrongly."
+      }
+    }
+  ],
+  "output_searching": "A search is running. When it ends you can export the marker as it is then.",
+  "output_view": "View",
+  "output_print": "Print a marker",
+  "output_report": "Cloth report",
+  "sheets_title": [
+    {
+      "declarations": [
+        "input number",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Marker {number} takes {count} sheet",
+        "countPlural=other": "Marker {number} takes {count} sheets"
+      }
+    }
+  ],
+  "sheets_title_one": "Marker {number} fits on one sheet",
+  "sheets_title_preparing": "Preparing marker {number}",
+  "sheets_title_failed": "Marker {number} could not be prepared",
+  "sheets_intro": [
+    {
+      "declarations": [
+        "input rows",
+        "input columns",
+        "input overlap",
+        "local rowsPlural = rows: plural",
+        "local columnsPlural = columns: plural"
+      ],
+      "selectors": [
+        "rowsPlural",
+        "columnsPlural"
+      ],
+      "match": {
+        "rowsPlural=one, columnsPlural=one": "{rows} row, {columns} column. Neighbouring sheets overlap by {overlap}.",
+        "rowsPlural=one, columnsPlural=other": "{rows} row, {columns} columns. Neighbouring sheets overlap by {overlap}.",
+        "rowsPlural=other, columnsPlural=one": "{rows} rows, {columns} column. Neighbouring sheets overlap by {overlap}.",
+        "rowsPlural=other, columnsPlural=other": "{rows} rows, {columns} columns. Neighbouring sheets overlap by {overlap}."
+      }
+    }
+  ],
+  "sheets_intro_one": "The paper is {length} × {width}. The preview is drawn from the file that will be saved.",
+  "sheets_preparing": "Large markers can take a few seconds.",
+  "plot_title": "Marker {number} is drawn in one go",
+  "plot_title_frames": "Marker {number} is drawn in {count} steps",
+  "plot_intro": "Length {length}, width {width}. The lines were read from the plotter file.",
+  "plot_letters": "Plotter files hold plain letters only: Ö is written as O, Ş as S.",
+  "plot_measure": "Measure the drawing when it is done: it has to be {length} long and {width} wide. If not, the plotter is scaling it.",
+  "plot_measure_title": "Measure before cutting",
+  "sheet_map": "Sheets. Chosen: {name}. The arrow keys move to another sheet.",
+  "plot_map": "Plotter drawing, length {length}. The arrow keys move the part that is shown closely.",
+  "sheet_title": "Sheet {name}",
+  "sheet_text": "The preview is drawn from the file that will be saved. Glue the sheets together so that the corner marks meet.",
+  "sheet_picture": "Preview of sheet {name}",
+  "sheet_neighbours": "Neighbouring sheets",
+  "sheet_above": "{name} above",
+  "sheet_below": "{name} below",
+  "sheet_before": "{name} on the left",
+  "sheet_after": "{name} on the right",
+  "part_title": "Closer: {from} – {to} from the start",
+  "part_picture": "The plotter drawing from {from} to {to}",
+  "part_move": "The part that is shown closely",
+  "part_above": "Up",
+  "part_below": "Down",
+  "part_before": "Towards the start",
+  "part_after": "Towards the end",
+  "picture_failed": "The preview could not be drawn. The file can still be saved.",
+  "scale_title": "Print the first page and measure the square",
+  "scale_text": "The first page of the file has a square with an edge of 100 mm. If it is not 100 mm, the pieces will be cut wrongly too.",
+  "scale_field": "Measured edge",
+  "scale_right": "The size is right",
+  "scale_right_text": "Up to {tolerance} is within what a ruler can show.",
+  "scale_larger": "Everything comes out {share} too large",
+  "scale_smaller": "Everything comes out {share} too small",
+  "scale_fix": "“Fit to page” has to be off and the scale 100%. Correct it, then print and measure the first page again.",
+  "scale_unlikely": "This looks like a slip. Enter it in millimetres.",
+  "format_question": "What will it be printed on?",
+  "format_a3": "A3 printer",
+  "format_a3_text": "PDF, upright, 1 cm margins",
+  "format_a4": "A4 printer",
+  "format_a4_text": "PDF, upright, 1 cm margins",
+  "format_roll": "Wide printer",
+  "format_roll_text": "PDF on a roll as wide as the cloth",
+  "format_plotter": "Roll plotter",
+  "format_plotter_text": "HPGL file, one pen",
+  "sheet_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} sheet",
+        "countPlural=other": "{count} sheets"
+      }
+    }
+  ],
+  "plotter_settings": "Plotter settings",
+  "plotter_remembered": "Remembered on this computer.",
+  "plotter_pen": "Pen",
+  "plotter_pen_number": "Pen {number}",
+  "plotter_origin": "Origin",
+  "plotter_corner": "In the corner",
+  "plotter_middle": "In the middle",
+  "plotter_speed_set": "Set the speed",
+  "plotter_speed": "Speed",
+  "plotter_speed_unit": "cm/s",
+  "plotter_speed_own": "The plotter now uses its own speed.",
+  "plotter_frame_set": "Move the paper on in steps",
+  "plotter_frame": "Step",
+  "marker_question": "Which marker?",
+  "marker_entry": "Marker {number}: {ratio}, {length}",
+  "print_note": "Print the file from a PDF program at actual size (100%). “Fit to page” has to be off.",
+  "plot_note": "Give the saved file to the program of the plotter. The scale is 1:1.",
+  "save_pdf": "Save as PDF",
+  "save_plot": "Save the plotter file",
+  "file_preparing": "Preparing the file",
+  "file_saved": "Saved: {name}",
+  "file_renewed": "The marker was changed meanwhile, so its old state was not saved. The file was made again; check the preview and save once more.",
+  "retry": "Try again",
+  "file_marker": "{order}, marker {number}, {format}",
+  "file_report": "{order}, cloth report",
+  "format_name_roll": "roll",
+  "format_name_plotter": "plotter",
+  "print_title": "{order}, marker {number}: {ratio}",
+  "print_square": "Measure this square first",
+  "print_hint": "If its edge is not 100 mm, turn off “fit to page” and print again at 100%.",
+  "print_above": "above",
+  "print_right": "on the right",
+  "report_title": "This order needs {length} of cloth",
+  "report_intro": "Usable width {width}. End losses included.",
+  "report_reading": "Calculating the report",
+  "report_failed": "The report could not be calculated",
+  "report_chart": "Cloth by colour",
+  "report_bar": "{colour}: {cloth}. In pieces {pieces}, between them {gaps}, at the ends {ends}.",
+  "report_colours": "By colour",
+  "report_lays": "By lay",
+  "report_pieces": "By piece",
+  "report_colour": "Colour",
+  "report_ordered": "Ordered",
+  "report_cut": "Cut",
+  "report_plies": "Plies",
+  "report_cloth_m": "Cloth, m",
+  "report_lay": "Lay",
+  "report_length_m": "Length, m",
+  "report_efficiency": "Efficiency",
+  "report_piece": "Piece",
+  "report_count": "Count",
+  "report_area": "Area, m²",
+  "report_total": "Total",
+  "report_lay_name": "{number}: {ratio}",
+  "report_per_garment": "Per garment",
+  "report_waste": "Waste",
+  "report_where": "Where does the cloth go?",
+  "report_in_pieces": "Garment pieces",
+  "report_in_pieces_text": [
+    {
+      "declarations": [
+        "input area",
+        "input shown",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{area}, {shown} piece",
+        "countPlural=other": "{area}, {shown} pieces"
+      }
+    }
+  ],
+  "report_in_gaps": "Between the pieces",
+  "report_in_ends": "End losses",
+  "report_in_ends_text": [
+    {
+      "declarations": [
+        "input area",
+        "input plies",
+        "input loss",
+        "local pliesPlural = plies: plural"
+      ],
+      "selectors": [
+        "pliesPlural"
+      ],
+      "match": {
+        "pliesPlural=one": "{area}, {plies} ply × {loss}",
+        "pliesPlural=other": "{area}, {plies} plies × {loss}"
+      }
+    }
+  ],
+  "report_note": [
+    {
+      "declarations": [
+        "input shown",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Cloth per garment is based on the {shown} garment that is cut.",
+        "countPlural=other": "Cloth per garment is based on the {shown} garments that are cut."
+      }
+    }
+  ],
+  "report_note_selvedge": "The selvedges ({width} on both sides) are not part of this.",
+  "report_other_less": [
+    {
+      "declarations": [
+        "input lays",
+        "input length",
+        "local laysPlural = lays: plural"
+      ],
+      "selectors": [
+        "laysPlural"
+      ],
+      "match": {
+        "laysPlural=one": "The plan with {lays} lay needs {length} less.",
+        "laysPlural=other": "The plan with {lays} lays needs {length} less."
+      }
+    }
+  ],
+  "report_other_more": [
+    {
+      "declarations": [
+        "input lays",
+        "input length",
+        "local laysPlural = lays: plural"
+      ],
+      "selectors": [
+        "laysPlural"
+      ],
+      "match": {
+        "laysPlural=one": "The plan with {lays} lay needs {length} more.",
+        "laysPlural=other": "The plan with {lays} lays needs {length} more."
+      }
+    }
+  ],
+  "report_other_same": [
+    {
+      "declarations": [
+        "input lays",
+        "local laysPlural = lays: plural"
+      ],
+      "selectors": [
+        "laysPlural"
+      ],
+      "match": {
+        "laysPlural=one": "The plan with {lays} lay needs the same cloth.",
+        "laysPlural=other": "The plan with {lays} lays needs the same cloth."
+      }
+    }
+  ],
+  "report_compare": "Compare the plans",
+  "report_save_pdf": "Save the report as PDF",
+  "report_save_csv": "Save the tables as CSV",
+  "report_file_title": "{order}: {length} of cloth",
+  "report_fact_date": "Date: {date}",
+  "report_fact_garment": "{length} of cloth per garment. {ordered} ordered, {cut} cut.",
+  "report_fact_waste": "Waste {share}. Pieces {pieces}, between them {gaps}, end losses {ends}."
 }
