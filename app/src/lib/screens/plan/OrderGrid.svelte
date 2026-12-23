@@ -130,6 +130,8 @@
 {/snippet}
 
 <div>
+  <!-- With large text the table is wider than the page. The room is for focus outlines. -->
+  <div class="relative -m-1.5 overflow-x-auto p-1.5">
   <table bind:this={table} class="w-full border-collapse">
     <thead>
       <tr class="border-b-3 border-ink">
@@ -154,7 +156,7 @@
             <span class="flex items-center gap-2.5">
               <Dye name={row.colour} />
               <input
-                class="cell w-full text-left text-[19px]! font-bold"
+                class="cell w-full min-w-[120px] text-left text-[19px]! font-bold"
                 size="6"
                 data-row={row.id}
                 type="text"
@@ -187,7 +189,7 @@
                     ? m.quantity_of_colour({ colour: row.colour })
                     : m.quantity_of({ colour: row.colour, size })}
                   aria-invalid={text.trim() !== '' && parseCount(text) === null}
-                  onchange={(event) => {
+                  oninput={(event) => {
                     edit(row.id, { cells: { ...row.cells, [size]: event.currentTarget.value } });
                   }}
                   onpaste={(event) => {
@@ -231,6 +233,7 @@
       </tr>
     </tfoot>
   </table>
+  </div>
   <div class="mt-2 flex flex-wrap items-center gap-4">
     <button type="button" class="button button-short" onclick={add}>
       <Icon name="plus" size={20} />{m.colour_add()}

@@ -33,6 +33,10 @@
         inputmode="numeric"
         autocomplete="off"
         value={String(value)}
+        oninput={(event) => {
+          const count = parseCount(event.currentTarget.value);
+          if (count !== null && count <= max) value = count;
+        }}
         onchange={(event) => {
           const count = parseCount(event.currentTarget.value);
           if (count !== null) value = Math.min(max, count);

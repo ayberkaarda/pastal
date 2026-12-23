@@ -32,11 +32,17 @@
     return refusal.code === 'input_range' ? rangeText(refusal.details) : m.field_refused();
   });
 
+  /** Enter also reports a change, so the same text would be taken over twice. */
+  let sent: string | null = null;
+
   async function take(): Promise<void> {
-    if (draft === null) return;
-    const number = digits === 0 ? parseCount(draft) : parseNumber(draft);
+    if (draft === null || draft === sent) return;
+    const text = draft;
+    const number = digits === 0 ? parseCount(text) : parseNumber(text);
+    sent = text;
     refusal = number === null ? 'number' : await commit(number);
-    if (refusal === null) draft = null;
+    sent = null;
+    if (refusal === null && draft === text) draft = null;
   }
 </script>
 
