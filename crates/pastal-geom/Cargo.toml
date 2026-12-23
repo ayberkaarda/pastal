@@ -1,0 +1,19 @@
+[package]
+name = "pastal-geom"
+description = "Units, polygons, cleaning, offsets and the independent marker validator; no I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+geo.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "pastal-io"
+description = "DXF reader and the PDF, HPGL and SVG writers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dxf.workspace = true
+krilla.workspace = true
+pastal-geom.workspace = true
+pastal-model.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+proptest.workspace = true

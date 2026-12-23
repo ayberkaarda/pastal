@@ -1,0 +1,24 @@
+[package]
+name = "pastal-solver"
+description = "Nesting search and the jagua-rs adapter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+jagua-rs.workspace = true
+pastal-geom.workspace = true
+pastal-model.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+proptest.workspace = true

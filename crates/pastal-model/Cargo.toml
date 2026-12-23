@@ -1,0 +1,19 @@
+[package]
+name = "pastal-model"
+description = "Pieces, fabric rules, orders, markers and cut plans; no I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pastal-geom.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
