@@ -1,0 +1,6 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "local_files_note": "Your files stay on this computer. No internet needed.",
+  "orders_heading": "Recent orders",
+  "orders_empty": "No orders yet."
+}

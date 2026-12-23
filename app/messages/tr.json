@@ -1,0 +1,6 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "local_files_note": "Dosyaların bu bilgisayarda durur, internet gerekmez.",
+  "orders_heading": "Son siparişler",
+  "orders_empty": "Henüz sipariş yok."
+}
