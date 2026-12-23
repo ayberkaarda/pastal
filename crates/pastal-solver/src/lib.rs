@@ -6,6 +6,7 @@
 // Indices in this crate come from the tables that they are used with.
 #![allow(clippy::indexing_slicing)]
 
+mod lattice;
 mod layout;
 mod problem;
 mod search;
@@ -56,6 +57,18 @@ pub enum SolveError {
     #[error("piece {} is wider than the fabric in every allowed direction", piece.0)]
     DoesNotFit {
         /// The piece.
+        piece: PieceId,
+    },
+    /// The pieces of a garment have no direction in common.
+    #[error("the pieces of garment {garment} cannot all lie in the same direction")]
+    NoCommonDirection {
+        /// The garment.
+        garment: u32,
+    },
+    /// The pattern of the fabric cannot meet a piece inside the usable width.
+    #[error("piece {} cannot lie on the pattern of the fabric", piece.0)]
+    NoMatch {
+        /// The piece, or the first one of those that have to match.
         piece: PieceId,
     },
     /// An outline is too thin for single-precision numbers.
