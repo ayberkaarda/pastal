@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import { join } from 'node:path';
 
+/** Can be changed if another program uses the port. */
+const port = process.env['PASTAL_PORT'] ?? '4173';
+const page = `http://localhost:${port}`;
 const target = process.env['CARGO_TARGET_DIR'] ?? join(import.meta.dirname, '..', 'target');
 const bridge = join(target, 'debug', 'examples', process.platform === 'win32' ? 'bridge.exe' : 'bridge');
 
@@ -10,7 +13,7 @@ export default defineConfig({
   workers: process.env['CI'] ? 2 : 3,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  use: { baseURL: 'http://localhost:4173', viewport: { width: 1440, height: 900 } },
+  use: { baseURL: page, viewport: { width: 1440, height: 900 } },
   projects: [
     {
       name: 'chromium',
@@ -27,8 +30,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'node scripts/serve.mjs',
-      url: 'http://localhost:4173',
+      command: `node scripts/serve.mjs ${port}`,
+      url: page,
       reuseExistingServer: false
     },
     {
