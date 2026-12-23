@@ -3016,6 +3016,9 @@ dependencies = [
  "pastal-geom",
  "pastal-model",
  "proptest",
+ "rand",
+ "rand_chacha",
+ "rayon",
  "thiserror 2.0.21",
 ]
 
