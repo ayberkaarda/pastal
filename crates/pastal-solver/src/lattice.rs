@@ -155,6 +155,8 @@ pub(crate) struct Group {
     /// Positions across the fabric that every item can take, by the quarter
     /// turn of the garment. Without garments all four lists are the same.
     pub across: [Vec<f64>; 4],
+    /// The exact phase, if a locked item decides it.
+    pub anchor: Option<Phase>,
 }
 
 impl Problem {
@@ -186,6 +188,7 @@ impl Problem {
                         self.groups.push(Group {
                             items: Vec::new(),
                             across: Default::default(),
+                            anchor: None,
                         });
                     }
                     self.groups[group].items.push(index);
@@ -193,6 +196,16 @@ impl Problem {
                 }
             };
             self.items[index].matching = Some(matching);
+            if let (Matching::Shared(group), Some(_), Some(spot)) =
+                (matching, self.items[index].locked, self.items[index].start)
+            {
+                let reference = self.oriented(index, spot.direction).reference;
+                let phase = self.repeating(
+                    f64::from(spot.x) + reference.0,
+                    f64::from(spot.y) + reference.1,
+                );
+                self.groups[group].anchor.get_or_insert(phase);
+            }
             if let Matching::Fixed(..) = matching {
                 let mut allowed = std::mem::take(&mut self.items[index].allowed);
                 allowed.retain(|direction| {
@@ -212,7 +225,9 @@ impl Problem {
     pub(crate) fn check_phases(&mut self) -> Result<(), SolveError> {
         let (_, step) = self.lattice.steps();
         for index in 0..self.groups.len() {
+            let anchor = self.groups[index].anchor.map(|phase| phase.y.base);
             let candidates = match (self.lattice.repeat.1, step) {
+                _ if anchor.is_some() => anchor.into_iter().collect(),
                 (Some(repeat), Some(step)) => (0..(repeat / step).round() as u32)
                     .map(|i| f64::from(i) * step)
                     .collect(),
@@ -282,7 +297,11 @@ impl Problem {
     /// to its step, so rounding errors cannot add up over many moves.
     pub(crate) fn phase_at(&self, item: usize, spot: Spot) -> Option<Phase> {
         let matching = self.items[item].matching?;
-        self.fixed(matching).or_else(|| {
+        let anchor = match matching {
+            Matching::Shared(group) => self.groups[group].anchor,
+            Matching::Fixed(..) => self.fixed(matching),
+        };
+        anchor.or_else(|| {
             let reference = self.oriented(item, spot.direction).reference;
             let steps = self.lattice.steps();
             let round = |center: f32, reference: f64, step: Option<f64>| {
@@ -304,6 +323,55 @@ impl Problem {
             let mut phase = self.repeating(0.0, y);
             phase.x.step = self.lattice.steps().0;
             Some(phase)
+        })
+    }
+
+    /// Whether the item lies where the pattern of the fabric wants it.
+    pub(crate) fn meets_pattern(&self, item: usize, spot: Spot) -> bool {
+        let Some(phase) = self.phase_at(item, spot) else {
+            return true;
+        };
+        let reference = self.oriented(item, spot.direction).reference;
+        let everywhere = (spot.x - 1e4, spot.x + 1e4);
+        let across = (spot.y - 1e4, spot.y + 1e4);
+        let close = |snapped: Option<f32>, at: f32| snapped.is_some_and(|s| (s - at).abs() < 0.09);
+        close(phase.x.snap(spot.x, reference.0, everywhere), spot.x)
+            && close(phase.y.snap(spot.y, reference.1, across), spot.y)
+    }
+
+    /// Whether every garment keeps one direction at these positions.
+    pub(crate) fn garments_agree(&self, spots: &[Spot]) -> bool {
+        self.garments.iter().all(|garment| {
+            let quarter = |item: &usize| self.oriented(*item, spots[*item].direction).quarter;
+            let mut quarters = garment.items.iter().map(quarter);
+            quarters
+                .next()
+                .is_none_or(|first| quarters.all(|q| q == first))
+        })
+    }
+
+    /// Whether the items of every group share their place in the pattern.
+    pub(crate) fn groups_agree(&self, spots: &[Spot]) -> bool {
+        self.groups.iter().all(|group| {
+            let Some(phase) = group
+                .items
+                .first()
+                .and_then(|i| self.phase_at(*i, spots[*i]))
+            else {
+                return true;
+            };
+            group.items.iter().all(|item| {
+                let spot = spots[*item];
+                let reference = self.oriented(*item, spot.direction).reference;
+                let x = phase
+                    .x
+                    .snap(spot.x, reference.0, (spot.x - 1e4, spot.x + 1e4));
+                let y = phase
+                    .y
+                    .snap(spot.y, reference.1, (spot.y - 1e4, spot.y + 1e4));
+                x.is_some_and(|x| (x - spot.x).abs() < 0.6)
+                    && y.is_some_and(|y| (y - spot.y).abs() < 0.6)
+            })
         })
     }
 }

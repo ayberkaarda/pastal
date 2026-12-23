@@ -8,11 +8,12 @@ use jagua_rs::geometry::{
 };
 use pastal_geom::{
     Outline, Point, Pose, Rotation, Um, simplify_outward,
-    validator::{MarkerSpec, PieceId, Placement, StripeRule},
+    validator::{MarkerSpec, Piece, PieceId, Placement, StripeRule},
 };
+use rayon::prelude::*;
 
 use crate::{
-    SolveError,
+    SolveError, Start,
     lattice::{Garment, Group, Lattice, Matching, Phase, garments},
     layout::{Room, Spot},
 };
@@ -33,6 +34,10 @@ const SIMPLIFY_MAX: Um = Um(500);
 /// if the tolerance of the marker allows it. The engine treats touching sides
 /// as a collision, and pieces that exactly fill the width have to fit.
 const INSET: f64 = 0.02;
+
+/// How far the corners of a widened shape may stick out, relative to the
+/// distance by which it was widened.
+const ROUNDING: f64 = 0.15;
 
 /// A shape in one allowed direction, in millimetres. It is centred on the
 /// origin, so that single-precision numbers keep their accuracy.
@@ -85,6 +90,7 @@ impl Oriented {
             let half = (gap.to_mm() / 2.0) as f32;
             shape = offset_shape(&shape, ShapeModifyMode::Inflate, half)
                 .map_err(|_| SolveError::Shape)?;
+            shape = with_fewer_points(&shape, half).unwrap_or(shape);
         }
         shape
             .generate_surrogate(CIRCLES)
@@ -126,6 +132,10 @@ pub(crate) struct Item {
     pub garment: Option<usize>,
     /// How the item has to meet the pattern of the fabric.
     pub matching: Option<Matching>,
+    /// Where the item was in the marker that the search starts from.
+    pub start: Option<Spot>,
+    /// The placement that must not change.
+    pub locked: Option<Placement>,
 }
 
 pub(crate) struct Zone {
@@ -155,7 +165,7 @@ pub(crate) struct Problem {
 }
 
 impl Problem {
-    pub fn new(spec: &MarkerSpec) -> Result<Self, SolveError> {
+    pub fn new(spec: &MarkerSpec, start: &Start) -> Result<Self, SolveError> {
         let gap = spec.rules().min_gap;
         let margin = (gap.to_mm() / 2.0) as f32;
         let width = spec.fabric().usable_width.to_mm() as f32 + 2.0 * margin;
@@ -168,35 +178,38 @@ impl Problem {
         let mut numbers = Vec::new();
         let mut shapes = Vec::new();
         let mut longest = 0.0;
-        for (id, piece) in spec.pieces() {
-            if piece.copies.is_empty() {
-                continue;
-            }
-            let bounds = piece.outline.bounds();
-            let diagonal = bounds.length().to_mm().hypot(bounds.width().to_mm());
-            let tolerance = Um((diagonal * SIMPLIFY_RATIO * 1_000.0) as i64).min(SIMPLIFY_MAX);
-            let simple = simplify_outward(&piece.outline, tolerance);
-            let mut directions = Vec::new();
-            for mirrored in [false, true] {
-                if !piece
-                    .copies
-                    .iter()
-                    .any(|c| c.mirrored.is_none_or(|m| m == mirrored))
-                {
-                    continue;
+        let needed: Vec<_> = spec
+            .pieces()
+            .iter()
+            .filter(|(_, piece)| !piece.copies.is_empty())
+            .collect();
+        // Preparing a shape takes milliseconds, and there may be hundreds.
+        let prepared: Vec<Vec<Oriented>> = needed
+            .par_iter()
+            .map(|(_, piece)| directions_of(piece, width, (gap, inset)))
+            .collect::<Result<_, _>>()?;
+        for ((id, piece), mut directions) in needed.into_iter().zip(prepared) {
+            // A locked piece may be tilted by any amount within the limit.
+            for p in locked_placements(start).filter(|p| p.piece == *id) {
+                let known =
+                    |o: &Oriented| o.mirrored == p.pose.mirrored && o.rotation == p.pose.rotation;
+                let rule = piece.orientation;
+                let turns = [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270];
+                let permitted = turns.iter().zip(rule.quarter_turns).any(|(turn, allowed)| {
+                    allowed && p.pose.rotation.distance(*turn) <= rule.max_tilt
+                });
+                if !permitted {
+                    return Err(SolveError::Locked);
                 }
-                for rotation in
-                    rotations(piece.orientation.quarter_turns, piece.orientation.max_tilt)
-                {
-                    // The simplified outline must not make a piece too wide.
-                    for outline in [&simple, &piece.outline] {
-                        let oriented =
-                            Oriented::new(outline, mirrored, rotation, (gap, inset), piece.stripe)?;
-                        if oriented.width() <= width {
-                            directions.push(oriented);
-                            break;
-                        }
-                    }
+                if !directions.iter().any(known) {
+                    let (mirrored, rotation) = (p.pose.mirrored, p.pose.rotation);
+                    directions.push(Oriented::new(
+                        &piece.outline,
+                        mirrored,
+                        rotation,
+                        (gap, inset),
+                        piece.stripe,
+                    )?);
                 }
             }
             for copy in &piece.copies {
@@ -224,6 +237,8 @@ impl Problem {
                     min_quality: piece.min_quality,
                     garment: None,
                     matching: None,
+                    start: None,
+                    locked: None,
                 });
                 numbers.push(copy.garment);
             }
@@ -261,6 +276,7 @@ impl Problem {
             shortest: shortest.max((area / spec.fabric().usable_width.to_mm() * 0.999) as f32),
             inset: inset as f32,
         };
+        problem.begin_with(start);
         problem.match_pattern(spec, &numbers)?;
         if spec.rules().one_direction_per_garment {
             problem.garments = garments(&mut problem.items, &problem.shapes, &numbers)?;
@@ -276,6 +292,53 @@ impl Problem {
             problem.longest += repeat as f32 * (matched * (1 + problem.zones.len())) as f32;
         }
         Ok(problem)
+    }
+
+    /// Takes over the positions of an existing marker.
+    fn begin_with(&mut self, start: &Start) {
+        let Some(marker) = &start.marker else {
+            return;
+        };
+        for index in 0..self.items.len() {
+            let (piece, copy) = (self.items[index].piece, self.items[index].copy);
+            let mut placements = marker.placements.iter();
+            let Some(p) = placements.find(|p| p.piece == piece && p.copy == copy) else {
+                continue;
+            };
+            let shapes = &self.shapes[self.items[index].shapes];
+            // The user may have tilted the piece; the closest direction is
+            // good enough unless the piece is locked.
+            let nearest = self.items[index]
+                .allowed
+                .iter()
+                .copied()
+                .min_by_key(|direction| {
+                    let o = &shapes[*direction];
+                    let side = o.mirrored != p.pose.mirrored;
+                    (side, o.rotation.distance(p.pose.rotation))
+                });
+            let Some(direction) = nearest else {
+                continue;
+            };
+            let origin = shapes[direction].origin;
+            let center = |position: Um, origin: f64| {
+                (position.to_mm() - origin + f64::from(self.margin)) as f32
+            };
+            let spot = Spot {
+                direction,
+                x: center(p.pose.position.x, origin.0),
+                y: center(p.pose.position.y, origin.1),
+            };
+            let item = &mut self.items[index];
+            item.start = Some(spot);
+            if start.locked.contains(&(piece, copy)) {
+                item.locked = Some(*p);
+                item.allowed = vec![direction];
+                let end = spot.x + self.shapes[item.shapes][direction].shape.bbox().x_max;
+                self.shortest = self.shortest.max(end);
+                self.longest += end.max(0.0);
+            }
+        }
     }
 
     /// Where the centre of an item may be across the fabric.
@@ -321,6 +384,9 @@ impl Problem {
 
     /// The placement for a shape whose centre lies at `(x, y)` in the strip.
     pub fn placement(&self, item: usize, direction: usize, x: f32, y: f32) -> Placement {
+        if let Some(locked) = self.items[item].locked {
+            return locked;
+        }
         let oriented = self.oriented(item, direction);
         let margin = f64::from(self.margin);
         let grid = |center: f32, origin: f64| {
@@ -336,6 +402,66 @@ impl Problem {
             },
         }
     }
+}
+
+/// Moving the sides outwards rounds every corner with many points, which makes
+/// all collision tests slow. The simple outline lies around the exact one, so
+/// the gap never gets smaller.
+fn with_fewer_points(shape: &SPolygon, distance: f32) -> Option<SPolygon> {
+    let points = shape
+        .vertices()
+        .iter()
+        .map(|p| {
+            Some(Point {
+                x: Um::from_mm_f64(p.0.into()).ok()?,
+                y: Um::from_mm_f64(p.1.into()).ok()?,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let tolerance = Um((f64::from(distance) * ROUNDING * 1_000.0) as i64);
+    let simple = simplify_outward(&Outline::new(points).ok()?, tolerance);
+    let points = simple.points().iter();
+    let points = points.map(|p| EnginePoint(p.x.to_mm() as f32, p.y.to_mm() as f32));
+    SPolygon::new(points.collect()).ok()
+}
+
+fn locked_placements(start: &Start) -> impl Iterator<Item = &Placement> {
+    let placements = start.marker.iter().flat_map(|m| &m.placements);
+    placements.filter(|p| start.locked.contains(&(p.piece, p.copy)))
+}
+
+/// The shapes of a piece in all directions in which it fits on the fabric.
+fn directions_of(
+    piece: &Piece,
+    width: f32,
+    distances: (Um, f64),
+) -> Result<Vec<Oriented>, SolveError> {
+    let bounds = piece.outline.bounds();
+    let diagonal = bounds.length().to_mm().hypot(bounds.width().to_mm());
+    let tolerance = Um((diagonal * SIMPLIFY_RATIO * 1_000.0) as i64).min(SIMPLIFY_MAX);
+    let simple = simplify_outward(&piece.outline, tolerance);
+    let mut wanted = Vec::new();
+    for mirrored in [false, true] {
+        let mut copies = piece.copies.iter();
+        if copies.any(|c| c.mirrored.is_none_or(|m| m == mirrored)) {
+            let rule = piece.orientation;
+            wanted.extend(rotations(rule.quarter_turns, rule.max_tilt).map(|r| (mirrored, r)));
+        }
+    }
+    let shapes: Vec<Option<Oriented>> = wanted
+        .into_par_iter()
+        .map(|(mirrored, rotation)| {
+            // The simplified outline must not make a piece too wide.
+            for outline in [&simple, &piece.outline] {
+                let oriented = Oriented::new(outline, mirrored, rotation, distances, piece.stripe)?;
+                if oriented.width() <= width {
+                    return Ok(Some(oriented));
+                }
+            }
+            Ok(None)
+        })
+        .collect::<Result<_, SolveError>>()?;
+    Ok(shapes.into_iter().flatten().collect())
 }
 
 /// Quarter turns, and five steps within the tilt if one is allowed.

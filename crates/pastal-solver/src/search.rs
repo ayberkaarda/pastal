@@ -85,13 +85,97 @@ impl<'a> Search<'a> {
         })
     }
 
-    /// A complete marker to begin with. Returns `None` if the run was
-    /// cancelled before that.
-    pub fn start(&mut self) -> Option<Found> {
-        self.construct()?;
-        let found = self.found()?;
+    /// A complete marker to begin with.
+    pub fn start(&mut self) -> Result<Found, SolveError> {
+        if !self.locked_pieces_agree() {
+            return Err(SolveError::Locked);
+        }
+        if !self.take_over() {
+            self.construct().ok_or(SolveError::Cancelled)?;
+        }
+        let found = self.found().ok_or(SolveError::Cancelled)?;
         self.watch.report(found.length, &found.spots);
-        Some(found)
+        Ok(found)
+    }
+
+    /// Whether the locked pieces lie inside, meet the pattern, and do not
+    /// touch each other or a flaw. They are on the fabric afterwards.
+    fn locked_pieces_agree(&mut self) -> bool {
+        self.layout.length = self.problem.longest;
+        for item in 0..self.problem.items.len() {
+            let entry = &self.problem.items[item];
+            let (Some(_), Some(spot)) = (entry.locked, entry.start) else {
+                continue;
+            };
+            let room = self.layout.room(item, spot.direction);
+            let inside = |v: f32, range: (f32, f32)| v >= range.0 - 0.06 && v <= range.1 + 0.06;
+            let on_pattern = self.problem.meets_pattern(item, spot);
+            if !on_pattern
+                || !inside(spot.x, room.x)
+                || !inside(spot.y, room.y)
+                || self.layout.collides(item, spot, &mut self.scratch)
+            {
+                return false;
+            }
+            self.layout.place(item, spot);
+        }
+        true
+    }
+
+    /// Uses the marker that the search was given. Small conflicts are solved
+    /// on the spot. Returns `false` if that does not work.
+    fn take_over(&mut self) -> bool {
+        let starts: Option<Vec<Spot>> = self.problem.items.iter().map(|i| i.start).collect();
+        let Some(spots) = starts else {
+            return false;
+        };
+        if !self.problem.garments_agree(&spots) || !self.problem.groups_agree(&spots) {
+            return false;
+        }
+        for (item, spot) in spots.iter().enumerate() {
+            if self.problem.items[item].locked.is_some() {
+                continue;
+            }
+            self.layout.length = self.problem.longest;
+            // Every item of a group follows the first one.
+            let phase = match self.problem.items[item].matching {
+                Some(Matching::Shared(group)) => {
+                    let first = self.problem.groups[group].items[0];
+                    self.problem.phase_at(first, spots[first])
+                }
+                _ => self.problem.phase_at(item, *spot),
+            };
+            match self.near(item, *spot, phase) {
+                Some(spot) => self.layout.place(item, spot),
+                None => {
+                    self.clear();
+                    return false;
+                }
+            }
+        }
+        self.layout.length = self.layout.used_length();
+        // A little more length each time, so that the pieces can give way.
+        for _ in 0..4 {
+            if self.separate(1.0, PATIENCE / 2, 1) {
+                return true;
+            }
+            self.layout.length *= 1.02;
+        }
+        self.clear();
+        false
+    }
+
+    /// Takes everything off the fabric that is not locked.
+    fn clear(&mut self) {
+        for item in 0..self.problem.items.len() {
+            if self.problem.items[item].locked.is_none() {
+                self.layout.remove(item);
+            }
+        }
+    }
+
+    fn is_locked(&self, item: usize) -> bool {
+        self.problem.items[item].locked.is_some()
     }
 
     /// Improves a marker until this share of the budget is used up. The last
@@ -124,6 +208,8 @@ impl<'a> Search<'a> {
         let quarters: Vec<usize> = (self.problem.garments.iter())
             .map(|g| g.quarters[self.rng.random_range(0..g.quarters.len())])
             .collect();
+        order.retain(|item| !self.is_locked(*item));
+        end = end.max(self.layout.used_length());
         for item in order {
             if self.watch.cancelled() {
                 return None;
@@ -335,7 +421,9 @@ impl<'a> Search<'a> {
         }
         self.layout.length = length;
         for item in 0..self.problem.items.len() {
-            if let Some(spot) = self.layout.spots[item] {
+            if let Some(spot) = self.layout.spots[item]
+                && !self.is_locked(item)
+            {
                 let room = self.layout.room(item, spot.direction);
                 let x = if spot.x > place { spot.x - cut } else { spot.x };
                 let x = x.clamp(room.x.0, room.x.1);
@@ -375,9 +463,15 @@ impl<'a> Search<'a> {
 
     /// A larger change, for when small moves do not help any more.
     fn disturb(&mut self) {
-        let turnable = |g: &&Garment| g.quarters.len() > 1;
-        let garments = self.problem.garments.iter().filter(turnable).count();
-        let groups = self.problem.groups.len();
+        // Garments and groups with a locked piece cannot move as a whole.
+        let problem = self.problem;
+        let free = |items: &[usize]| items.iter().all(|i| problem.items[*i].locked.is_none());
+        let turnable = |g: &&Garment| g.quarters.len() > 1 && free(&g.items);
+        let garments = problem.garments.iter().filter(turnable).count();
+        let movable: Vec<usize> = (0..self.problem.groups.len())
+            .filter(|g| free(&problem.groups[*g].items))
+            .collect();
+        let groups = movable.len();
         let kinds = 1 + usize::from(garments > 0) + usize::from(groups > 0);
         let kind = if kinds > 1 {
             self.rng.random_range(0..kinds)
@@ -388,12 +482,13 @@ impl<'a> Search<'a> {
             0 => self.swap_large_pieces(),
             1 if garments > 0 => {
                 let chosen = self.rng.random_range(0..garments);
-                if let Some(garment) = self.problem.garments.iter().filter(turnable).nth(chosen) {
+                let garment = problem.garments.iter().filter(turnable).nth(chosen);
+                if let Some(garment) = garment {
                     self.turn_garment(garment);
                 }
             }
             _ => {
-                let group = self.rng.random_range(0..groups);
+                let group = movable[self.rng.random_range(0..groups)];
                 self.shift_group(group, false);
             }
         }
@@ -459,6 +554,9 @@ impl<'a> Search<'a> {
     fn shift_group(&mut self, group: usize, only_better: bool) {
         let problem = self.problem;
         let items = &problem.groups[group].items;
+        if items.iter().any(|item| self.is_locked(*item)) {
+            return;
+        }
         let (repeat, steps) = (problem.lattice.repeat, problem.lattice.steps());
         // Small and large shifts are equally likely.
         let scale = 0.5 * self.rng.random_range(-6.0f64..=0.0).exp2();
@@ -547,7 +645,12 @@ impl<'a> Search<'a> {
                 .surrogate()
                 .convex_hull_area
         };
-        let mut order: Vec<usize> = (0..self.problem.items.len()).collect();
+        let mut order: Vec<usize> = (0..self.problem.items.len())
+            .filter(|item| !self.is_locked(*item))
+            .collect();
+        if order.is_empty() {
+            return;
+        }
         order.sort_by(|a, b| area(*b).total_cmp(&area(*a)));
         // The pieces that make up three quarters of the area.
         let total: f32 = order.iter().map(|i| area(*i)).sum();
@@ -640,6 +743,9 @@ impl<'a> Search<'a> {
     /// Moves one item to the best place that a few samples find.
     fn relocate(&mut self, item: usize) {
         self.moves += 1;
+        if self.is_locked(item) {
+            return;
+        }
         let Some(current) = self.layout.spots[item] else {
             return;
         };
