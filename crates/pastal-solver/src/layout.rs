@@ -151,7 +151,7 @@ impl<'a> Layout<'a> {
         self.spots[item] = Some(spot);
     }
 
-    fn remove(&mut self, item: usize) {
+    pub fn remove(&mut self, item: usize) {
         if let Some(key) = self.keys[item].take() {
             self.engine.deregister_hazard_by_key(key);
         }
@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn engine_and_validator_agree() {
         let spec = arrow();
-        let problem = Problem::new(&spec).expect("the pieces fit");
+        let problem = Problem::new(&spec, &crate::Start::default()).expect("the pieces fit");
         let scratch = std::cell::RefCell::new(Scratch::new(&problem));
         proptest!(ProptestConfig::with_cases(2_000), |(
             a in (0usize..40, 0.0f32..1.0, 0.0f32..1.0),

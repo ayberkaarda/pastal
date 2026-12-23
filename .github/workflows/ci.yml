@@ -48,7 +48,7 @@ jobs:
 
   ui:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,10 +62,21 @@ jobs:
       - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: just@1.60.0
+      - name: Install the libraries of the desktop shell
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: just setup
       - run: just ui
       - run: pnpm --dir app exec playwright install --with-deps chromium-headless-shell
       - run: just e2e
+      - name: Keep what the browser showed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: app/test-results
 
   supply-chain:
     runs-on: ubuntu-24.04

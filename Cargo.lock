@@ -2950,12 +2950,14 @@ dependencies = [
 name = "pastal-app"
 version = "0.1.0"
 dependencies = [
+ "pastal-io",
+ "pastal-model",
+ "pastal-project",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
- "tauri-plugin-fs",
  "thiserror 2.0.21",
  "tracing",
  "ts-rs",
@@ -3023,6 +3025,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pastal-project"
+version = "0.1.0"
+dependencies = [
+ "pastal-geom",
+ "pastal-io",
+ "pastal-model",
+ "pastal-planner",
+ "pastal-solver",
+ "pastal-store",
+ "proptest",
+ "serde",
+ "thiserror 2.0.21",
+ "ts-rs",
+]
+
+[[package]]
 name = "pastal-solver"
 version = "0.1.0"
 dependencies = [
@@ -3045,6 +3063,7 @@ dependencies = [
  "pastal-model",
  "proptest",
  "rusqlite",
+ "serde",
  "serde_json",
  "thiserror 2.0.21",
 ]

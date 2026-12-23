@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use super::{
-    DxfError, FileInfo, ImportReport, MAX_BYTES, Unit, UnitChoice, UnitProblem, UnitQuestion,
-    UnitSource, Warning, WarningKind,
+    Answers, DxfError, FileInfo, ImportReport, MAX_BYTES, Unit, UnitChoice, UnitProblem,
+    UnitQuestion, UnitSource, Warning, WarningKind,
     document::{Document, RawEntity, find, read},
     entity::{Shape, number, shape},
     piece::{Context, OUTLINE, build, key_value, layer_number, set},
@@ -24,14 +24,14 @@ pub enum ImportOutcome {
     UnitNeeded(UnitQuestion),
 }
 
-/// Reads a pattern. `unit` is the answer of the user to a [`UnitQuestion`] and
-/// overrides the file.
+/// Reads a pattern. `answers` holds what the user decided, for example about a
+/// [`UnitQuestion`].
 ///
 /// # Errors
 ///
 /// Fails if the bytes are not an ASCII DXF file or are over a limit. Defects of
 /// single pieces are listed in the report.
-pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, DxfError> {
+pub fn import_dxf(bytes: &[u8], answers: &Answers) -> Result<ImportOutcome, DxfError> {
     if bytes.len() > MAX_BYTES {
         return Err(DxfError::TooLarge);
     }
@@ -61,7 +61,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
     }
 
     let style = Style::read(&document, &mut warn);
-    let (unit, unit_source) = match unit {
+    let (unit, unit_source) = match answers.unit {
         Some(unit) => (unit, UnitSource::User),
         None => match stated_unit(&document, style.unit) {
             Ok(unit) => (unit, UnitSource::File),
@@ -69,9 +69,10 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
         },
     };
 
-    let mut context = Context::new(unit.in_mm());
+    let mut context = Context::new(unit.in_mm(), &answers.layers);
     context.sample_size = style.sample_size.as_deref();
     let mut pieces = Vec::new();
+    let mut blocks = Vec::new();
     let mut rejected = Vec::new();
     let mut seen = HashSet::new();
     for block in &document.blocks {
@@ -85,6 +86,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
                     });
                 }
                 pieces.push(piece);
+                blocks.push(block.name.to_owned());
             }
             Err(reason) => rejected.push(reason),
         }
@@ -100,6 +102,7 @@ pub fn import_dxf(bytes: &[u8], unit: Option<Unit>) -> Result<ImportOutcome, Dxf
             notes: style.notes,
         },
         pieces,
+        blocks,
         warnings,
         rejected,
     })))

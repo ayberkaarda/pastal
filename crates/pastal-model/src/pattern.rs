@@ -1,9 +1,10 @@
 //! Pattern pieces as they are used in the whole program.
 
 use pastal_geom::{Outline, Point, Rotation, Um};
+use serde::{Deserialize, Serialize};
 
 /// How often a piece is needed for one garment.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Quantity {
     /// Copies in the drawn shape.
     pub as_drawn: u32,
@@ -12,7 +13,7 @@ pub struct Quantity {
 }
 
 /// Where the direction of the grain line comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Grain {
     /// The pattern has a grain line.
     Drawn,
@@ -21,7 +22,7 @@ pub enum Grain {
 }
 
 /// The shape of a notch.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NotchKind {
     /// A slit without width, or a symmetrical V if it has a width.
     SlitOrV,
@@ -36,7 +37,7 @@ pub enum NotchKind {
 }
 
 /// A small cut that shows how pieces are matched.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Notch {
     /// The shape.
     pub kind: NotchKind,
@@ -51,7 +52,7 @@ pub struct Notch {
 }
 
 /// A hole that marks a position inside a piece.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DrillHole {
     /// The centre.
     pub at: Point,
@@ -60,7 +61,7 @@ pub struct DrillHole {
 }
 
 /// The meaning of a line inside a piece.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LineKind {
     /// A mark, for example for a pocket. Not cut.
     Internal,
@@ -75,7 +76,7 @@ pub enum LineKind {
 }
 
 /// A line inside a piece.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InnerLine {
     /// The meaning.
     pub kind: LineKind,
@@ -86,7 +87,7 @@ pub struct InnerLine {
 }
 
 /// One piece in one size. The grain line runs along x.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PatternPiece {
     /// The name in the pattern file.
     pub name: String,

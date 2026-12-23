@@ -5,7 +5,7 @@
  */
 export type CommandError = { 
 /**
- * Stable identifier for programs, for example `project.newer_version`.
+ * Stable identifier for programs, for example `file_newer`.
  */
 code: string, 
 /**

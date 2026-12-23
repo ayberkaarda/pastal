@@ -1,0 +1,25 @@
+[package]
+name = "pastal-project"
+description = "The work on one order: decisions, plans, editing, saving and what the screens show"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pastal-geom.workspace = true
+pastal-io.workspace = true
+pastal-model.workspace = true
+pastal-planner.workspace = true
+pastal-solver.workspace = true
+pastal-store.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

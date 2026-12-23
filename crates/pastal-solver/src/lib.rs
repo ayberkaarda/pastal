@@ -12,7 +12,10 @@ mod problem;
 mod search;
 mod watch;
 
-use std::sync::{Mutex, PoisonError, atomic::AtomicBool};
+use std::{
+    collections::BTreeSet,
+    sync::{Mutex, PoisonError, atomic::AtomicBool},
+};
 
 use pastal_geom::{
     Um,
@@ -71,6 +74,9 @@ pub enum SolveError {
         /// The piece, or the first one of those that have to match.
         piece: PieceId,
     },
+    /// Two locked pieces overlap, or a locked piece breaks a rule.
+    #[error("the locked pieces do not follow the rules")]
+    Locked,
     /// An outline is too thin for single-precision numbers.
     #[error("an outline cannot be used by the collision engine")]
     Shape,
@@ -82,7 +88,32 @@ pub enum SolveError {
     Invalid(Vec<Violation>),
 }
 
+/// Where a search begins.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Start {
+    /// The marker to improve. It may break rules, and pieces may be missing.
+    pub marker: Option<Marker>,
+    /// Pieces of that marker that have to stay where they are.
+    pub locked: BTreeSet<(PieceId, u32)>,
+}
+
 /// Searches for a short marker.
+///
+/// Like [`solve_from`] without anything to start from.
+///
+/// # Errors
+///
+/// See [`solve_from`].
+pub fn solve(
+    spec: &MarkerSpec,
+    options: Options,
+    cancel: &AtomicBool,
+    improved: &(dyn Fn(&Marker) + Sync),
+) -> Result<ValidMarker, SolveError> {
+    solve_from(spec, &Start::default(), options, cancel, improved)
+}
+
+/// Searches for a short marker, beginning with an existing one.
 ///
 /// `improved` is called with every better marker, from several threads but one
 /// call at a time. Those markers are not validated yet.
@@ -92,13 +123,14 @@ pub enum SolveError {
 /// Fails if a piece cannot lie on the fabric at all, and if `cancel` was set
 /// before the first complete marker. A later cancellation returns the best
 /// marker so far.
-pub fn solve(
+pub fn solve_from(
     spec: &MarkerSpec,
+    start: &Start,
     options: Options,
     cancel: &AtomicBool,
     improved: &(dyn Fn(&Marker) + Sync),
 ) -> Result<ValidMarker, SolveError> {
-    let problem = Problem::new(spec)?;
+    let problem = Problem::new(spec, start)?;
     if problem.items.is_empty() {
         return Err(SolveError::Empty);
     }
@@ -115,11 +147,15 @@ pub fn solve(
         .into_par_iter()
         .map(|restart| {
             let mut search = Search::new(&problem, options.seed, restart.into(), &watch)?;
-            let found = search.start().ok_or(SolveError::Cancelled)?;
+            let found = search.start()?;
             Ok((search, found))
         })
         .collect::<Result<Vec<_>, SolveError>>()?;
     for round in 1..=ROUNDS {
+        // Every further round would wait for free threads first.
+        if watch.cancelled() {
+            break;
+        }
         let share = f64::from(round) / f64::from(ROUNDS);
         searches
             .par_iter_mut()

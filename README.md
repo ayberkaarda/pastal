@@ -4,7 +4,7 @@
 
 English | [Türkçe](README.tr.md)
 
-> **Status.** The desktop shell, the geometry core with its independent marker validator, the DXF pattern reader and the nesting search with the [rules of the cloth](docs/domain/textile-rules.md) are in place; see the [benchmarks](docs/benchmarks.md). Cut planning and the editor are not implemented yet.
+> **Status.** A pattern file can be read, its open questions answered, the cloth described, the cut planned and every marker searched, edited by hand and checked by an [independent validator](docs/domain/geometry.md); see the [benchmarks](docs/benchmarks.md). Printing and the cloth report are not implemented yet.
 
 ## Requirements
 

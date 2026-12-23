@@ -35,8 +35,9 @@ types-check: _frontend
 deny:
     cargo deny --locked check
 
-# Browser tests against the web build, headless.
+# Browser tests against the web build and the real commands, headless.
 e2e: _frontend
+    cargo build --locked -p pastal-app --example bridge
     pnpm --dir app e2e
 
 # Build the desktop app and check its start-up without showing a window.

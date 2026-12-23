@@ -1,7 +1,10 @@
 //! What the reader found, what it repaired and what it could not use.
 
+use std::collections::BTreeMap;
+
 use pastal_geom::{CleanError, Point, Um};
 use pastal_model::PatternPiece;
+pub use pastal_model::Unit;
 use thiserror::Error;
 
 use super::EntityError;
@@ -29,32 +32,6 @@ pub enum DxfError {
     TooLarge,
 }
 
-/// A unit of length.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Unit {
-    /// Millimetres.
-    Millimetre,
-    /// Centimetres.
-    Centimetre,
-    /// Inches.
-    Inch,
-}
-
-impl Unit {
-    /// All supported units.
-    pub const ALL: [Self; 3] = [Self::Millimetre, Self::Centimetre, Self::Inch];
-
-    /// Millimetres per unit.
-    #[must_use]
-    pub const fn in_mm(self) -> f64 {
-        match self {
-            Self::Millimetre => 1.0,
-            Self::Centimetre => 10.0,
-            Self::Inch => 25.4,
-        }
-    }
-}
-
 /// How the unit was found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnitSource {
@@ -62,6 +39,25 @@ pub enum UnitSource {
     File,
     /// The user answered a [`UnitQuestion`].
     User,
+}
+
+/// What the user decided about a file. It overrides what the file says.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Answers {
+    /// The unit of all lengths.
+    pub unit: Option<Unit>,
+    /// The meaning of lines on layers that the format does not define. Lines
+    /// on other unknown layers are not used.
+    pub layers: BTreeMap<String, UnknownLines>,
+}
+
+/// The meaning of lines on an unknown layer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnknownLines {
+    /// Marks inside the piece. They are not cut.
+    Marks,
+    /// Cut inside the piece.
+    Cutouts,
 }
 
 /// Why the unit has to be asked for.
@@ -306,6 +302,8 @@ pub struct ImportReport {
     pub file: FileInfo,
     /// Usable pieces in file order.
     pub pieces: Vec<PatternPiece>,
+    /// The block of every piece, in the same order.
+    pub blocks: Vec<String>,
     /// Everything that was assumed, repaired or left out.
     pub warnings: Vec<Warning>,
     /// Blocks that did not become a piece.

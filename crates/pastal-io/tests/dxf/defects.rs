@@ -3,8 +3,11 @@
 
 use pastal_geom::{CleanError, FlattenError, OutlineError, Point, Um};
 use pastal_io::dxf::{
-    DxfError, EntityError, ImportOutcome, RejectReason, Unit, UnitProblem, WarningKind, import_dxf,
+    Answers, DxfError, EntityError, ImportOutcome, RejectReason, Unit, UnitProblem, UnknownLines,
+    WarningKind, import_dxf,
 };
+
+use pastal_model::LineKind;
 
 use crate::{
     TestResult,
@@ -508,7 +511,7 @@ fn unit_defects() -> Vec<Defect> {
 fn every_defect_is_reported() -> TestResult {
     let mut failures = Vec::new();
     for defect in defects() {
-        let outcome = import_dxf(&defect.bytes, None);
+        let outcome = import_dxf(&defect.bytes, &Answers::default());
         let lines = defect.bytes.split(|b| *b == b'\n').count() as u32;
         let good = match (&outcome, &defect.expected) {
             (Err(error), Expected::Error(expected)) => error == expected,
@@ -585,5 +588,29 @@ fn a_piece_with_too_many_parts_is_refused() -> TestResult {
         report.rejected.first().map(|r| &r.reason),
         Some(&RejectReason::TooComplex)
     );
+    Ok(())
+}
+
+#[test]
+fn unknown_layers_are_used_as_the_user_decided() -> TestResult {
+    let bytes = pattern(&with(|d| {
+        d.line(42, (10.0, 10.0), (50.0, 10.0))
+            .line("KALEM", (10.0, 20.0), (50.0, 20.0));
+    }))
+    .write();
+    let answers = Answers {
+        layers: [
+            ("42".to_owned(), UnknownLines::Cutouts),
+            ("KALEM".to_owned(), UnknownLines::Marks),
+        ]
+        .into(),
+        ..Answers::default()
+    };
+    let report = crate::read(bytes.as_bytes(), &answers)?;
+    assert_eq!(report.warnings, vec![]);
+    assert_eq!(report.blocks, [SOUND, PIECE]);
+    let lines = report.pieces[1].lines.iter();
+    let kinds: Vec<_> = lines.map(|line| line.kind).collect();
+    assert_eq!(kinds, [LineKind::Cutout, LineKind::Internal]);
     Ok(())
 }

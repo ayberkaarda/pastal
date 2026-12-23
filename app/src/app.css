@@ -5,21 +5,51 @@
 @import '@fontsource/sofia-sans/700.css';
 @import '@fontsource/sofia-sans/800.css';
 @import '@fontsource/sofia-sans-condensed/600.css';
-@import '@fontsource/sofia-sans-condensed/700.css';
+@import '@fontsource/sofia-sans-condensed/800.css';
 
 @theme {
   --color-*: initial;
   --color-ink: #15233b;
+  --color-ink-soft: #3f4f65;
   --color-paper: #fcfdfd;
+  --color-white: #ffffff;
+  --color-cloth: #eef3f6;
   --color-table: #dfe7ec;
   --color-table-deep: #cbd7df;
   --color-rule: #8296a6;
   --color-marker: #ffe27a;
+  --color-marker-soft: #fff7d6;
+  --color-marker-pale: #fff0bd;
+  --color-surplus: #6b3400;
   --color-violation: #b5121b;
+  --color-violation-soft: #fff1ef;
   --color-focus: #1650b0;
 
   --font-sans: 'Sofia Sans', 'Segoe UI', sans-serif;
   --font-condensed: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+
+  --text-*: initial;
+  --text-small: 16px;
+  --text-small--line-height: 20px;
+  --text-note: 17px;
+  --text-note--line-height: 22px;
+  --text-body: 18px;
+  --text-body--line-height: 24px;
+  --text-lead: 20px;
+  --text-lead--line-height: 27px;
+  --text-section: 23px;
+  --text-section--line-height: 28px;
+  --text-title: 32px;
+  --text-title--line-height: 37px;
+  --text-figure: 48px;
+  --text-figure--line-height: 48px;
+  --text-ask: 54px;
+  --text-ask--line-height: 56px;
+  --text-question: 66px;
+  --text-question--line-height: 70px;
+
+  --radius-control: 6px;
+  --radius-card: 8px;
 }
 
 @layer base {
@@ -29,10 +59,385 @@
     font-family: var(--font-sans);
     font-size: 18px;
     line-height: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1:focus,
+  h2:focus {
+    outline: none;
   }
 
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  input[type='radio'],
+  input[type='checkbox'] {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    flex: none;
+    appearance: none;
+    border: 2px solid var(--color-ink);
+    background: var(--color-paper);
+    cursor: inherit;
+  }
+
+  input[type='radio'] {
+    border-radius: 50%;
+  }
+
+  input[type='radio']:checked {
+    background: radial-gradient(circle, var(--color-ink) 7px, var(--color-paper) 7.6px);
+  }
+
+  input[type='checkbox'] {
+    border-radius: 4px;
+  }
+
+  input[type='checkbox']:checked {
+    background: var(--color-ink) url('./check.svg') center / 18px no-repeat;
+  }
+
+  input[type='radio']:disabled,
+  input[type='checkbox']:disabled {
+    border-color: var(--color-rule);
+  }
+
+  input[type='radio']:checked:disabled {
+    background: radial-gradient(circle, var(--color-rule) 7px, var(--color-paper) 7.6px);
+  }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 18px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--color-table);
+  }
+
+  .button:active:not(:disabled) {
+    background: var(--color-table-deep);
+  }
+
+  .button:disabled {
+    border-color: var(--color-rule);
+    background: var(--color-cloth);
+    color: var(--color-ink-soft);
+  }
+
+  .button-main {
+    min-height: 56px;
+    background: var(--color-ink);
+    color: var(--color-white);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .button-main:hover:not(:disabled) {
+    background: #24385c;
+  }
+
+  .button-main:active:not(:disabled) {
+    background: #0d1727;
+  }
+
+  .button-short {
+    min-height: 46px;
+    padding: 0 14px;
+  }
+
+  .button-icon {
+    width: 54px;
+    padding: 0;
+    flex: none;
+  }
+
+  .button-clear {
+    background: transparent;
+  }
+
+  .button-tool {
+    min-height: 44px;
+    width: 44px;
+    padding: 0;
+    flex: none;
+  }
+
+  /* On the red panel. */
+  .button-alert {
+    min-height: 54px;
+    border-color: var(--color-white);
+    background: var(--color-white);
+    color: var(--color-violation);
+    font-weight: 800;
+  }
+
+  .button-alert:hover:not(:disabled) {
+    background: var(--color-violation-soft);
+  }
+
+  .button-alert-second {
+    min-height: 54px;
+    border-color: var(--color-white);
+    background: transparent;
+    color: var(--color-white);
+  }
+
+  .button-alert-second:hover:not(:disabled) {
+    background: #940e16;
+  }
+
+  .button-alert:focus-visible,
+  .button-alert-second:focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+  }
+
+  .field:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .field input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    background: transparent;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    background: transparent;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .field select:focus-visible,
+  .field input:focus-visible {
+    outline: none;
+  }
+
+  .field-wrong {
+    border-width: 3px;
+    border-color: var(--color-violation);
+    background: var(--color-violation-soft);
+  }
+
+  .choice {
+    border: 2px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    cursor: pointer;
+  }
+
+  .choice:hover {
+    border-color: var(--color-ink);
+  }
+
+  /* The wider border must not move the content. */
+  .choice:has(input:checked) {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+    background: var(--color-marker-soft);
+  }
+
+  .choice:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .choice input:focus-visible {
+    outline: none;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    line-height: 21px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .option:has(input:checked) {
+    font-weight: 700;
+  }
+
+  /* A number in a table. */
+  .cell {
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    background: var(--color-paper);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .cell:hover {
+    border-color: var(--color-ink);
+  }
+
+  .cell::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+
+  .cell[aria-invalid='true'] {
+    border: 3px solid var(--color-violation);
+    background: var(--color-violation-soft);
+  }
+
+  /* A job without a known end. */
+  .working {
+    height: 18px;
+    border: 2px solid var(--color-ink);
+    background: repeating-linear-gradient(
+        115deg,
+        var(--color-ink) 0 14px,
+        var(--color-paper) 14px 28px
+      )
+      0 0 / 31px 100%;
+    animation: working 1.2s linear infinite;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 11px 16px 14px 20px;
+    background: var(--color-table);
+  }
+
+  .panel-title {
+    float: left;
+    width: 100%;
+    font-size: 21px;
+    line-height: 26px;
+    font-weight: 800;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    min-width: 128px;
+    min-height: 62px;
+    padding: 7px 14px;
+    border-radius: 8px 8px 0 0;
+    background: var(--color-table-deep);
+    text-align: left;
+  }
+
+  .tab:hover:not(:disabled) {
+    background: #bccbd5;
+  }
+
+  .tab:disabled {
+    color: var(--color-ink-soft);
+  }
+
+  .tab-current,
+  .tab-current:hover:not(:disabled) {
+    background: var(--color-paper);
+  }
+
+  .tab:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .pan-range {
+    appearance: none;
+    height: 24px;
+    width: 100%;
+    background: linear-gradient(var(--color-rule), var(--color-rule)) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+
+  .pan-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 72px;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--color-ink);
+  }
+
+  /* Read out when the page changes, but not seen. See vite.config.ts. */
+  #svelte-announcer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    color: var(--color-focus);
+  }
+}
+
+@keyframes working {
+  to {
+    background-position-x: 31px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
