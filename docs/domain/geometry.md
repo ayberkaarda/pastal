@@ -31,3 +31,5 @@ The solver works on simplified outlines with fast tests. The validator uses the 
 ## Simplification
 
 The solver may see a slightly larger piece, never a smaller one. Two steps are used: filling a dent, and extending two edges until they meet. A step is refused if it would touch another part of the outline. Every point of the result stays within the given tolerance of the original.
+
+The solver then moves the sides inwards by up to 0.02 mm. Its collision engine treats touching sides as a collision, and without this step pieces that exactly fill the width would not fit. The amount is far below the tolerance of the validator, which still judges the original outlines.
