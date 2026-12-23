@@ -8,6 +8,10 @@ use super::pdf::{PdfError, Pencil, fill, pen, text_width};
 const PAGE: (f64, f64) = (210.0, 297.0);
 const MARGIN: f64 = 18.0;
 const LINE: f64 = 7.5;
+/// Height of the capital letters in a table.
+const CELL: f64 = 2.8;
+/// Between two columns, at least.
+const GAP: f64 = 1.5;
 
 /// What the report contains. All values are texts in the language and number
 /// format of the user.
@@ -96,7 +100,7 @@ pub fn report_pdf(report: &Report, language: &str) -> Result<Vec<u8>, PdfError> 
             .title(report.title.clone())
             .language(language.to_owned()),
     );
-    for page in layout(report) {
+    for page in layout(report)? {
         let points = |mm: f64| (mm * super::pdf::POINTS) as f32;
         let settings = PageSettings::from_wh(points(PAGE.0), points(PAGE.1));
         let settings = settings.ok_or_else(|| PdfError::Write("the page has no size".into()))?;
@@ -158,7 +162,7 @@ enum Item {
 
 /// Distributes the report over pages. The head of a table is repeated on
 /// every page.
-fn layout(report: &Report) -> Vec<Vec<Item>> {
+fn layout(report: &Report) -> Result<Vec<Vec<Item>>, PdfError> {
     let mut pages = vec![Vec::new()];
     let mut y = MARGIN + 6.0;
     let text = |at, height, bold, text: &str| Item::Text {
@@ -204,57 +208,93 @@ fn layout(report: &Report) -> Vec<Vec<Item>> {
                 put(true, None);
                 y = MARGIN + 6.0;
                 if index > 0 {
-                    for item in row_items(&head, y) {
+                    for item in row_items(&head, y)? {
                         put(false, Some(item));
                     }
                     y += LINE;
                 }
             }
-            for item in row_items(row, y) {
+            for item in row_items(row, y)? {
                 put(false, Some(item));
             }
             y += LINE;
             index += 1;
         }
     }
-    pages
+    Ok(pages)
 }
 
-fn row_items(row: &Row, y: f64) -> Vec<Item> {
+fn row_items(row: &Row, y: f64) -> Result<Vec<Item>, PdfError> {
     let columns = row.cells.len().max(2);
     // The first column holds names and gets twice the room.
     let room = (PAGE.0 - 2.0 * MARGIN) / (columns as f64 + 1.0);
-    let mut items: Vec<Item> = row
-        .cells
-        .iter()
-        .enumerate()
-        .map(|(column, cell)| {
-            let x = if column == 0 {
-                MARGIN
-            } else {
-                MARGIN + room * (column as f64 + 2.0)
-            };
-            let letters = if column == 0 { room * 2.0 } else { room } / 2.4;
-            Item::Text {
-                at: (x, y),
-                height: 2.8,
-                bold: row.total,
-                right: column > 0,
-                text: shorten(cell, letters as usize),
-            }
-        })
-        .collect();
+    let weight = if row.total { 700.0 } else { 400.0 };
+    let mut items = Vec::with_capacity(row.cells.len() + 1);
+    for (column, cell) in row.cells.iter().enumerate() {
+        let (x, own) = if column == 0 {
+            (MARGIN, room * 2.0)
+        } else {
+            (MARGIN + room * (column as f64 + 2.0), room)
+        };
+        items.push(Item::Text {
+            at: (x, y),
+            height: fitting(cell, own - GAP, weight)?,
+            bold: row.total,
+            right: column > 0,
+            text: cell.clone(),
+        });
+    }
     items.push(Item::Rule {
         y: y + 2.4,
         strong: row.total,
     });
-    items
+    Ok(items)
 }
 
-fn shorten(text: &str, letters: usize) -> String {
-    if text.chars().count() <= letters {
-        return text.to_owned();
+/// The height at which a cell fits its column. A smaller text can still be
+/// read or enlarged, but a number that was cut off would be wrong.
+fn fitting(text: &str, room: f64, weight: f32) -> Result<f64, PdfError> {
+    let width = text_width(text, CELL, weight)?;
+    Ok(if width > room {
+        CELL * room / width
+    } else {
+        CELL
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wide_cells_become_smaller_and_stay_complete() -> Result<(), PdfError> {
+        let mut cells = vec!["ARKA BEDEN SOL ÜST PARÇA, ASTARLI".to_owned()];
+        cells.extend((0..14).map(|i| format!("{i}.234.567,8")));
+        let row = Row {
+            cells: cells.clone(),
+            total: true,
+        };
+        let mut end = 0.0;
+        let mut written = Vec::new();
+        for item in row_items(&row, 50.0)? {
+            let Item::Text {
+                at,
+                height,
+                right,
+                text,
+                ..
+            } = item
+            else {
+                continue;
+            };
+            let width = text_width(&text, height, 700.0)?;
+            let start = if right { at.0 - width } else { at.0 };
+            assert!(start >= end, "{text} covers its neighbour");
+            end = start + width;
+            written.push(text);
+        }
+        assert_eq!(written, cells);
+        assert!(end <= PAGE.0 - MARGIN + 1e-3);
+        Ok(())
     }
-    let kept: String = text.chars().take(letters.saturating_sub(1)).collect();
-    format!("{}…", kept.trim_end())
 }
